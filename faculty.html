@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คณาจารย์และบุคลากร | วิศวกรรมอุตสาหการ มหาวิทยาลัยกาฬสินธุ์ (IE KSU)</title>
+  <meta name="description" content="ทำเนียบคณาจารย์ประจำหลักสูตรวิศวกรรมอุตสาหการ หลักสูตรช่างกลโรงงาน และคณาจารย์ประจำสาขาวิชา คณะวิศวกรรมศาสตร์ มหาวิทยาลัยกาฬสินธุ์ ทั้ง 11 ท่าน" />
+  <link rel="icon" href="assets/images/brand/ie-icon.png" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=4" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html" data-th="หน้าหลัก" data-en="Home">หน้าหลัก</a>
+          <span>/</span>
+          <span data-th="คณาจารย์และบุคลากร" data-en="Faculty & Researchers">คณาจารย์และบุคลากร</span>
+        </div>
+        <h1 data-th="คณาจารย์ประจำสาขาวิชาวิศวกรรมอุตสาหการ" data-en="Faculty Members & Program Committees">คณาจารย์ประจำสาขาวิชาวิศวกรรมอุตสาหการ</h1>
+        <p data-th="ทีมคณาจารย์ผู้ทรงคุณวุฒิประจำหลักสูตรวิศวกรรมอุตสาหการ หลักสูตรช่างกลโรงงาน และคณาจารย์ประจำสาขาวิชา ทั้ง 11 ท่าน ที่พร้อมถ่ายทอดองค์ความรู้ทั้งภาคทฤษฎี ปฏิบัติการ และงานวิจัยเชิงประยุกต์"
+           data-en="Meet our 11 dedicated faculty members across the Industrial Engineering Program, Machine Shop Program, and Department of Industrial Engineering.">
+          ทีมคณาจารย์ผู้ทรงคุณวุฒิประจำหลักสูตรวิศวกรรมอุตสาหการ หลักสูตรช่างกลโรงงาน และคณาจารย์ประจำสาขาวิชา ทั้ง 11 ท่าน ที่พร้อมถ่ายทอดองค์ความรู้ทั้งภาคทฤษฎี ปฏิบัติการ และงานวิจัยเชิงประยุกต์
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="filter-bar">
+          <div class="filter-tabs" id="faculty-filters">
+            <button type="button" class="filter-btn active" data-group="all" data-th="ทั้งหมด (11 ท่าน)" data-en="All Faculty (11)">ทั้งหมด (11 ท่าน)</button>
+            <button type="button" class="filter-btn" data-group="ie" data-th="หลักสูตรวิศวกรรมอุตสาหการ (5 ท่าน)" data-en="Industrial Engineering Program (5)">หลักสูตรวิศวกรรมอุตสาหการ (5 ท่าน)</button>
+            <button type="button" class="filter-btn" data-group="machine_shop" data-th="หลักสูตรช่างกลโรงงาน (3 ท่าน)" data-en="Machine Shop Program (3)">หลักสูตรช่างกลโรงงาน (3 ท่าน)</button>
+            <button type="button" class="filter-btn" data-group="general" data-th="อาจารย์ประจำสาขาวิชา (3 ท่าน)" data-en="Department Faculty (3)">อาจารย์ประจำสาขาวิชา (3 ท่าน)</button>
+          </div>
+          <input type="search" id="faculty-search" class="search-input"
+                 data-th="ค้นหาชื่ออาจารย์ หลักสูตร หรือความเชี่ยวชาญ..."
+                 data-en="Search by name, program, or research area..."
+                 placeholder="ค้นหาชื่ออาจารย์ หลักสูตร หรือความเชี่ยวชาญ..." />
+        </div>
+
+        <div class="faculty-grid" id="faculty-grid-mount"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script src="assets/js/site-data.js?v=3"></script>
+  <script src="assets/js/app.js?v=3"></script>
+  <script>
+    (function () {
+      const DATA = window.IE_KSU_DATA;
+      let currentGroup = 'all';
+      let query = '';
+
+      function renderFaculty(lang) {
+        const mount = document.getElementById('faculty-grid-mount');
+        if (!mount) return;
+
+        const filtered = DATA.faculty.filter((person) => {
+          const matchGroup = currentGroup === 'all' || person.programGroup === currentGroup;
+          const haystack = [
+            person.nameTh,
+            person.nameEn,
+            person.roleTh,
+            person.roleEn,
+            ...person.expertiseTh,
+            ...person.expertiseEn
+          ].join(' ').toLowerCase();
+          const matchQuery = !query || haystack.includes(query.toLowerCase());
+          return matchGroup && matchQuery;
+        });
+
+        if (filtered.length === 0) {
+          mount.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:44px;">
+            <p style="margin:0;">${lang === 'en' ? 'No faculty members matched your search.' : 'ไม่พบข้อมูลคณาจารย์ที่ตรงกับคำค้นหา'}</p>
+          </div>`;
+          return;
+        }
+
+        mount.innerHTML = filtered.map((p) => {
+          const topDegree = p.education[0];
+          const tags = (lang === 'en' ? p.expertiseEn : p.expertiseTh).slice(0, 3);
+          return `
+            <article class="faculty-card">
+              <div class="faculty-photo-wrap">
+                <img src="${p.photo}" alt="${p.nameTh}" loading="lazy" />
+              </div>
+              <div class="faculty-body">
+                <span class="faculty-role-badge">${lang === 'en' ? p.roleEn : p.roleTh}</span>
+                <h3 class="faculty-name">${lang === 'en' ? p.nameEn : p.nameTh}</h3>
+                <div class="faculty-en">${lang === 'en' ? p.nameTh : p.nameEn}</div>
+                <div class="faculty-degree">${topDegree}</div>
+                <div class="tag-list" style="margin-top:0;margin-bottom:14px;">
+                  ${tags.map((t) => `<span class="tag">${t}</span>`).join('')}
+                </div>
+                <div class="faculty-footer">
+                  <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="window.openFacultyModal('${p.id}')">
+                    ${lang === 'en' ? 'View Full Profile & Research' : 'ดูประวัติและผลงานวิชาการ'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        if (window.IE_APP && window.IE_APP.initScrollReveal) {
+          requestAnimationFrame(window.IE_APP.initScrollReveal);
+        }
+      }
+
+      document.querySelectorAll('#faculty-filters .filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#faculty-filters .filter-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentGroup = btn.getAttribute('data-group');
+          renderFaculty(window.IE_APP ? window.IE_APP.getLang() : 'th');
+        });
+      });
+
+      const searchEl = document.getElementById('faculty-search');
+      if (searchEl) {
+        searchEl.addEventListener('input', (e) => {
+          query = e.target.value.trim();
+          renderFaculty(window.IE_APP ? window.IE_APP.getLang() : 'th');
+        });
+      }
+
+      window.onPageLangChange = function (lang) {
+        renderFaculty(lang);
+      };
+    })();
+  </script>
+</body>
+</html>

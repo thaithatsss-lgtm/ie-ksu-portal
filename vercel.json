@@ -1,0 +1,15 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/bachelor", "destination": "/curriculum.html" },
+    { "source": "/diploma", "destination": "/curriculum.html" },
+    { "source": "/personnel", "destination": "/faculty.html" },
+    { "source": "/labs", "destination": "/facilities.html" },
+    { "source": "/activities", "destination": "/student-life.html" },
+    { "source": "/services", "destination": "/student-life.html" },
+    { "source": "/alumni", "destination": "/student-life.html" },
+    { "source": "/news", "destination": "/student-life.html" },
+    { "source": "/careers", "destination": "/curriculum.html" }
+  ]
+}

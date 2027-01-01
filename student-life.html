@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ข่าวสาร ผลงาน กิจกรรม & ศิษย์เก่า | วิศวกรรมอุตสาหการ ม.กาฬสินธุ์ (IE KSU)</title>
+  <meta name="description" content="ข่าวสาร รางวัลความภาคภูมิใจ การสอบใบอนุญาต กว. การศึกษาดูงานโรงงาน สหกิจศึกษา บริการวิชาการ และเครือข่ายศิษย์เก่า สาขาวิชาวิศวกรรมอุตสาหการ ม.กาฬสินธุ์" />
+  <link rel="icon" href="assets/images/brand/ie-icon.png" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=4" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html" data-th="หน้าหลัก" data-en="Home">หน้าหลัก</a>
+          <span>/</span>
+          <span data-th="ข่าวสาร ผลงาน กิจกรรม & ศิษย์เก่า" data-en="News, Achievements & Alumni">ข่าวสาร ผลงาน กิจกรรม & ศิษย์เก่า</span>
+        </div>
+        <h1 data-th="ข่าวสาร ผลงาน และกิจกรรมสาขาวิชา" data-en="Departmental News, Achievements & Activities">ข่าวสาร ผลงาน และกิจกรรมสาขาวิชา</h1>
+        <p data-th="อัปเดตข่าวประชาสัมพันธ์ ความภาคภูมิใจของคณาจารย์และบัณฑิต การได้รับใบอนุญาต กว. การศึกษาดูงานโรงงานชั้นนำ สหกิจศึกษา และโครงการบริการวิชาการแก่สังคมอย่างต่อเนื่อง"
+           data-en="Continuous updates on IE-KSU academic milestones, Council of Engineers licenses, factory study visits, national skill standard testing, and community engineering services.">
+          อัปเดตข่าวประชาสัมพันธ์ ความภาคภูมิใจของคณาจารย์และบัณฑิต การได้รับใบอนุญาต กว. การศึกษาดูงานโรงงานชั้นนำ สหกิจศึกษา และโครงการบริการวิชาการแก่สังคมอย่างต่อเนื่อง
+        </p>
+      </div>
+    </section>
+
+    <!-- คลังข่าวสารและกิจกรรมจริง 26 รายการ (68 ภาพถ่ายจริง) -->
+    <section class="section">
+      <div class="container">
+        <div class="filter-bar" style="align-items:center;">
+          <div class="filter-tabs" id="act-cat-tabs">
+            <button type="button" class="filter-btn active" data-cat="all">ทั้งหมด</button>
+            <button type="button" class="filter-btn" data-cat="awards">รางวัล ใบ กว. & ความภูมิใจ</button>
+            <button type="button" class="filter-btn" data-cat="coop">สหกิจศึกษา & ดูงานโรงงาน</button>
+            <button type="button" class="filter-btn" data-cat="academic">วิชาการ & ทดสอบฝีมือ</button>
+            <button type="button" class="filter-btn" data-cat="service">บริการวิชาการ & ชุมชน</button>
+            <button type="button" class="filter-btn" data-cat="student">กิจกรรมนักศึกษา & บัณฑิต</button>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <select id="act-year-filter" class="search-input" style="min-width:155px;background:#fff;">
+              <option value="all" data-th="ทุกปี พ.ศ." data-en="All Years">ทุกปี พ.ศ.</option>
+            </select>
+            <input type="search" id="act-search" class="search-input" style="min-width:220px;"
+                   data-th="ค้นหาชื่อกิจกรรม โรงงาน หรือรางวัล..."
+                   data-en="Search events, companies, awards..."
+                   placeholder="ค้นหาชื่อกิจกรรม โรงงาน หรือรางวัล..." />
+          </div>
+        </div>
+
+        <div class="activity-grid" id="activities-archive-mount"></div>
+      </div>
+    </section>
+
+    <!-- ความสำเร็จของศิษย์เก่าจริง (Real Alumni Outcomes from Official IE KSU Page) -->
+    <section class="section section-surface" id="alumni">
+      <div class="container">
+        <div class="section-header-row">
+          <div class="section-header">
+            <span class="eyebrow eyebrow-navy" data-th="ผลลัพธ์คุณภาพบัณฑิตจริง" data-en="Verified Graduate Outcomes">ผลลัพธ์คุณภาพบัณฑิตจริง</span>
+            <h2 data-th="ความสำเร็จของศิษย์เก่า IE-KSU ในภาคอุตสาหกรรมและวิชาชีพ" data-en="IE-KSU Alumni Excelling Across Leading Industries">ความสำเร็จของศิษย์เก่า IE-KSU ในภาคอุตสาหกรรมและวิชาชีพ</h2>
+            <p data-th="ตัวอย่างความสำเร็จจริงของบัณฑิตทั้งสายตรงและสายเทียบโอน ปวส. ที่ได้รับใบอนุญาต กว. และก้าวสู่ตำแหน่งวิศวกรในบริษัทชั้นนำ"
+               data-en="Real career placements and Council of Engineers licensing milestones achieved by IE-KSU graduates.">
+              ตัวอย่างความสำเร็จจริงของบัณฑิตทั้งสายตรงและสายเทียบโอน ปวส. ที่ได้รับใบอนุญาต กว. และก้าวสู่ตำแหน่งวิศวกรในบริษัทชั้นนำ
+            </p>
+          </div>
+          <a href="https://forms.gle/kQLtdwzfqQpapyKU8" target="_blank" rel="noopener" class="btn btn-crimson"
+             data-th="ลงทะเบียนฐานข้อมูลศิษย์เก่า ↗" data-en="Alumni Registry Form ↗">ลงทะเบียนฐานข้อมูลศิษย์เก่า ↗</a>
+        </div>
+
+        <div class="grid-4">
+          <article class="faculty-card" style="cursor:pointer;" onclick="window.openActivityModal('act-12')">
+            <div class="faculty-photo-wrap" style="height:225px;">
+              <img src="assets/images/activities/act-12-1.jpg" alt="ศิษย์เก่า IE-KSU66 ได้รับใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม (ใบ กว.)" loading="lazy" />
+            </div>
+            <div class="faculty-body">
+              <span class="faculty-role-badge" data-th="ใบอนุญาต กว." data-en="COE License (กว.)">ใบอนุญาต กว.</span>
+              <h3 class="faculty-name" style="font-size:0.98rem;" data-th="บัณฑิตรุ่น IE-KSU66" data-en="IE-KSU66 Cohort">บัณฑิตรุ่น IE-KSU66</h3>
+              <div class="faculty-en" data-th="ภาคีวิศวกร สภาวิศวกร" data-en="Associate Industrial Engineers">ภาคีวิศวกร สภาวิศวกร</div>
+              <p style="font-size:0.86rem;margin:0;color:var(--ink-600);"
+                 data-th="สำเร็จการศึกษาและได้รับใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม สาขาวิศวกรรมอุตสาหการ"
+                 data-en="Obtained official Associate Industrial Engineer licenses from the Council of Engineers Thailand.">
+                สำเร็จการศึกษาและได้รับใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม สาขาวิศวกรรมอุตสาหการ
+              </p>
+            </div>
+          </article>
+
+          <article class="faculty-card" style="cursor:pointer;" onclick="window.openActivityModal('act-14')">
+            <div class="faculty-photo-wrap" style="height:225px;">
+              <img src="assets/images/activities/act-14-1.jpg" alt="คุณพิทักษ์ งามวรรณ Production Outboard Engineer บจก. ไทยซูซูกิมอเตอร์" loading="lazy" />
+            </div>
+            <div class="faculty-body">
+              <span class="faculty-role-badge">Automotive Industry</span>
+              <h3 class="faculty-name" style="font-size:0.98rem;" data-th="คุณพิทักษ์ งามวรรณ (IE6631)" data-en="Phithak Ngamwan (IE6631)">คุณพิทักษ์ งามวรรณ (IE6631)</h3>
+              <div class="faculty-en">Production Outboard Engineer</div>
+              <p style="font-size:0.86rem;margin:0;color:var(--ink-600);"
+                 data-th="ปฏิบัติงานตำแหน่งวิศวกรการผลิต ณ บริษัท ไทยซูซูกิมอเตอร์ จำกัด"
+                 data-en="Serving as Production Outboard Engineer at Thai Suzuki Motor Co., Ltd.">
+                ปฏิบัติงานตำแหน่งวิศวกรการผลิต ณ บริษัท ไทยซูซูกิมอเตอร์ จำกัด
+              </p>
+            </div>
+          </article>
+
+          <article class="faculty-card" style="cursor:pointer;" onclick="window.openActivityModal('act-06')">
+            <div class="faculty-photo-wrap" style="height:225px;">
+              <img src="assets/images/activities/act-06-1.jpg" alt="คุณปฏิภาณ พะลัง Service Engineer" loading="lazy" />
+            </div>
+            <div class="faculty-body">
+              <span class="faculty-role-badge">Diploma Transfer Success</span>
+              <h3 class="faculty-name" style="font-size:0.98rem;" data-th="คุณปฏิภาณ พะลัง" data-en="Patiphan Phalang">คุณปฏิภาณ พะลัง</h3>
+              <div class="faculty-en">Service Engineer</div>
+              <p style="font-size:0.86rem;margin:0;color:var(--ink-600);"
+                 data-th="ศิษย์เก่าสายเทียบโอนอาชีวะ ก้าวสู่วิศวกรซ่อมบำรุง บจก. พรีเมี่ยม อิควิปเม้นท์ แอนด์ เอ็นจิเนียริ่ง"
+                 data-en="Vocational transfer graduate appointed Service Engineer at Premium Equipment & Engineering Co., Ltd.">
+                ศิษย์เก่าสายเทียบโอนอาชีวะ ก้าวสู่วิศวกรซ่อมบำรุง บจก. พรีเมี่ยม อิควิปเม้นท์ แอนด์ เอ็นจิเนียริ่ง
+              </p>
+            </div>
+          </article>
+
+          <article class="faculty-card" style="cursor:pointer;" onclick="window.openActivityModal('act-18')">
+            <div class="faculty-photo-wrap" style="height:225px;">
+              <img src="assets/images/activities/act-18-1.jpg" alt="คุณวิภาภรณ์ คำเสมอ Production Engineer บจก. K99 พลาสเทค" loading="lazy" />
+            </div>
+            <div class="faculty-body">
+              <span class="faculty-role-badge">Manufacturing Engineer</span>
+              <h3 class="faculty-name" style="font-size:0.98rem;" data-th="คุณวิภาภรณ์ คำเสมอ" data-en="Wiphaporn Khamsamer">คุณวิภาภรณ์ คำเสมอ</h3>
+              <div class="faculty-en">Production Engineer</div>
+              <p style="font-size:0.86rem;margin:0;color:var(--ink-600);"
+                 data-th="ดำรงตำแหน่งวิศวกรการผลิต ณ บริษัท K99 พลาสเทค จำกัด ดูแลการวางแผนผลิตและควบคุมคุณภาพ"
+                 data-en="Serving as Production Engineer at K99 Plastech Co., Ltd., leading production planning and QC.">
+                ดำรงตำแหน่งวิศวกรการผลิต ณ บริษัท K99 พลาสเทค จำกัด ดูแลการวางแผนผลิตและควบคุมคุณภาพ
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- บริการวิชาการและศูนย์ทดสอบมาตรฐานฝีมือแรงงานแห่งชาติ -->
+    <section class="section" id="services">
+      <div class="container">
+        <div class="cta-panel">
+          <div>
+            <span class="tag tag-gold" style="margin-bottom:12px;display:inline-block;"
+                  data-th="ศูนย์ทดสอบมาตรฐานฝีมือแรงงาน & บริการวิชาการ" data-en="National Skill Testing Center & Consulting">ศูนย์ทดสอบมาตรฐานฝีมือแรงงาน & บริการวิชาการ</span>
+            <h2 data-th="ศูนย์ทดสอบมาตรฐานฝีมือแรงงานแห่งชาติ และที่ปรึกษาอุตสาหกรรม" data-en="National Skill Standard Testing Center & Industrial Consulting">ศูนย์ทดสอบมาตรฐานฝีมือแรงงานแห่งชาติ และที่ปรึกษาอุตสาหกรรม</h2>
+            <p data-th="สาขาวิชาวิศวกรรมอุตสาหการ ม.กาฬสินธุ์ ให้บริการอบรมและทดสอบมาตรฐานฝีมือแรงงานแห่งชาติ (สาขาช่างควบคุมเครื่องกลึง CNC และช่างเขียนแบบเครื่องกลด้วยคอมพิวเตอร์ SolidWorks/CAD) รวมถึงโครงการพัฒนานวัตกรรมเครื่องจักรแก่วิสาหกิจชุมชนและโรงงานอุตสาหกรรม"
+               data-en="IE-KSU operates certified National Skill Standard assessments in CNC Lathe Control and Mechanical CAD/SolidWorks alongside factory productivity consulting and community technology transfer.">
+              สาขาวิชาวิศวกรรมอุตสาหการ ม.กาฬสินธุ์ ให้บริการอบรมและทดสอบมาตรฐานฝีมือแรงงานแห่งชาติ (สาขาช่างควบคุมเครื่องกลึง CNC และช่างเขียนแบบเครื่องกลด้วยคอมพิวเตอร์ SolidWorks/CAD) รวมถึงโครงการพัฒนานวัตกรรมเครื่องจักรแก่วิสาหกิจชุมชนและโรงงานอุตสาหกรรม
+            </p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;min-width:250px;">
+            <a href="contact.html" class="btn btn-crimson btn-lg"
+               data-th="ติดต่อประสานงานอบรม / ที่ปรึกษา" data-en="Request Training or Consulting">ติดต่อประสานงานอบรม / ที่ปรึกษา</a>
+            <a href="https://facebook.com/ie.ksu" target="_blank" rel="noopener" class="btn btn-outline-light"
+               data-th="ติดตามข่าวล่าสุดบน Facebook เพจสาขา ↗" data-en="Follow Official Facebook Page ↗">ติดตามข่าวล่าสุดบน Facebook เพจสาขา ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script src="assets/js/site-data.js?v=3"></script>
+  <script src="assets/js/activities-data.js?v=3"></script>
+  <script src="assets/js/app.js?v=3"></script>
+  <script>
+    (function () {
+      let activeCat = 'all';
+      let activeYear = 'all';
+      let searchQ = '';
+
+      const CAT_TAB_NAMES = {
+        all: { th: 'ทั้งหมด', en: 'All' },
+        awards: { th: 'รางวัล ใบ กว. & ความภูมิใจ', en: 'Awards & Licenses' },
+        coop: { th: 'สหกิจศึกษา & ดูงานโรงงาน', en: 'Co-op & Factory Visits' },
+        academic: { th: 'วิชาการ & ทดสอบฝีมือ', en: 'Academic & Skill Tests' },
+        service: { th: 'บริการวิชาการ & ชุมชน', en: 'Community & Upskilling' },
+        student: { th: 'กิจกรรมนักศึกษา & บัณฑิต', en: 'Student Life & Grads' }
+      };
+
+      function syncDynamicFilters(lang) {
+        const list = window.IE_KSU_ACTIVITIES || [];
+        document.querySelectorAll('#act-cat-tabs .filter-btn').forEach((btn) => {
+          const cat = btn.getAttribute('data-cat');
+          const count = cat === 'all' ? list.length : list.filter((i) => i.category === cat).length;
+          const label = CAT_TAB_NAMES[cat] ? (lang === 'en' ? CAT_TAB_NAMES[cat].en : CAT_TAB_NAMES[cat].th) : cat;
+          btn.textContent = `${label} (${count})`;
+        });
+
+        const yearSel = document.getElementById('act-year-filter');
+        if (yearSel) {
+          const years = Array.from(new Set(
+            list.map((i) => {
+              const m = i.date.match(/(25\d{2})/);
+              return m ? m[1] : null;
+            }).filter(Boolean)
+          )).sort((a, b) => Number(b) - Number(a));
+
+          yearSel.innerHTML = [
+            `<option value="all">${lang === 'en' ? 'All Years' : 'ทุกปี พ.ศ.'}</option>`,
+            ...years.map((be) => {
+              const ce = Number(be) - 543;
+              return `<option value="${be}" ${activeYear === be ? 'selected' : ''}>${lang === 'en' ? `Year ${ce} (B.E. ${be})` : `ปี พ.ศ. ${be} (${ce})`}</option>`;
+            })
+          ].join('');
+        }
+      }
+
+      function renderArchive(lang) {
+        syncDynamicFilters(lang);
+        const mount = document.getElementById('activities-archive-mount');
+        if (!mount) return;
+        const list = window.IE_KSU_ACTIVITIES || [];
+
+        const filtered = list.filter((item) => {
+          const matchCat = activeCat === 'all' || item.category === activeCat;
+          const matchYear = activeYear === 'all' || item.date.includes(activeYear);
+          const hay = (item.titleTh + ' ' + item.titleEn + ' ' + item.summaryTh + ' ' + item.summaryEn + ' ' + item.date).toLowerCase();
+          const matchQ = !searchQ || hay.includes(searchQ.toLowerCase());
+          return matchCat && matchYear && matchQ;
+        });
+
+        if (!filtered.length) {
+          mount.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:48px;">
+            <p style="margin:0;">${lang === 'en' ? 'No activities matched your filter criteria.' : 'ไม่พบรายการข่าวหรือกิจกรรมที่ตรงกับเงื่อนไขการค้นหา'}</p>
+          </div>`;
+          return;
+        }
+
+        mount.innerHTML = filtered.map((act) => window.renderActivityCardHtml(act, lang)).join('');
+        if (window.IE_APP && window.IE_APP.initScrollReveal) {
+          requestAnimationFrame(window.IE_APP.initScrollReveal);
+        }
+      }
+
+      document.querySelectorAll('#act-cat-tabs .filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#act-cat-tabs .filter-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCat = btn.getAttribute('data-cat');
+          renderArchive(window.IE_APP ? window.IE_APP.getLang() : 'th');
+        });
+      });
+
+      const yearSel = document.getElementById('act-year-filter');
+      if (yearSel) {
+        yearSel.addEventListener('change', (e) => {
+          activeYear = e.target.value;
+          renderArchive(window.IE_APP ? window.IE_APP.getLang() : 'th');
+        });
+      }
+
+      const searchEl = document.getElementById('act-search');
+      if (searchEl) {
+        searchEl.addEventListener('input', (e) => {
+          searchQ = e.target.value.trim();
+          renderArchive(window.IE_APP ? window.IE_APP.getLang() : 'th');
+        });
+      }
+
+      window.onPageLangChange = renderArchive;
+    })();
+  </script>
+</body>
+</html>
