@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>ระบบจัดการหลังบ้าน (Admin Portal) | IE KSU มหาวิทยาลัยกาฬสินธุ์</title>
   <link rel="icon" href="assets/images/brand/ie-icon.png" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=7" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=8" />
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -39,10 +39,10 @@
   </main>
 
   <div id="site-footer-mount"></div>
-  <script src="assets/js/site-data.js?v=7"></script>
-  <script src="assets/js/coe-questions.js?v=7"></script>
-  <script src="assets/js/supabase-client.js?v=7"></script>
-  <script src="assets/js/app.js?v=7"></script>
+  <script src="assets/js/site-data.js?v=8"></script>
+  <script src="assets/js/coe-questions.js?v=8"></script>
+  <script src="assets/js/supabase-client.js?v=8"></script>
+  <script src="assets/js/app.js?v=8"></script>
   <script>
     (function () {
       const SUBJECTS = window.IE_COE_SUBJECTS || [];
@@ -56,6 +56,7 @@
       let dbAttempts = [];
       let dbCustomQ = [];
       let dbNews = [];
+      let dbDocs = [];
       let dbAdmins = [];
 
       function esc(str) {
@@ -189,17 +190,19 @@
 
       async function fetchAllAdminData() {
         const sb = window.IE_AUTH.getClient();
-        const [mRes, aRes, qRes, nRes, admRes] = await Promise.all([
+        const [mRes, aRes, qRes, nRes, dRes, admRes] = await Promise.all([
           sb.from('member_profiles').select('*').order('created_at', { ascending: false }),
           sb.from('coe_exam_attempts').select('*').order('created_at', { ascending: false }),
           sb.from('coe_custom_questions').select('*').order('created_at', { ascending: false }),
           sb.from('portal_news').select('*').order('created_at', { ascending: false }),
+          sb.from('portal_documents').select('*').order('created_at', { ascending: false }),
           sb.from('admin_emails').select('*').order('created_at', { ascending: true })
         ]);
         dbMembers = (mRes && mRes.data) || [];
         dbAttempts = (aRes && aRes.data) || [];
         dbCustomQ = (qRes && qRes.data) || [];
         dbNews = (nRes && nRes.data) || [];
+        dbDocs = (dRes && dRes.data) || [];
         dbAdmins = (admRes && admRes.data) || [];
       }
 
@@ -299,6 +302,7 @@
               <button type="button" class="coe-tab-btn ${activeTab === 'members' ? 'active' : ''}" data-admtab="members">👥 สมาชิก & สถิติสอบ กว.</button>
               <button type="button" class="coe-tab-btn ${activeTab === 'questions' ? 'active' : ''}" data-admtab="questions">📝 จัดการคลังข้อสอบ กว.</button>
               <button type="button" class="coe-tab-btn ${activeTab === 'news' ? 'active' : ''}" data-admtab="news">📰 โพสต์ข่าว & อัปโหลดรูป</button>
+              <button type="button" class="coe-tab-btn ${activeTab === 'docs' ? 'active' : ''}" data-admtab="docs">📂 เอกสารดาวน์โหลด (${26 + dbDocs.length})</button>
               <button type="button" class="coe-tab-btn ${activeTab === 'admins' ? 'active' : ''}" data-admtab="admins">🔐 สิทธิ์ผู้ดูแลระบบ (${dbAdmins.length})</button>
             </div>
             <button type="button" class="btn btn-outline btn-sm" id="adm-refresh-btn">↻ รีเฟรชข้อมูลล่าสุด</button>
@@ -322,6 +326,7 @@
         if (activeTab === 'members') renderMembersTab();
         if (activeTab === 'questions') renderQuestionsTab();
         if (activeTab === 'news') renderNewsTab();
+        if (activeTab === 'docs') renderDocsTab();
         if (activeTab === 'admins') renderAdminsTab();
       }
 
@@ -726,6 +731,163 @@
             if (!confirm('ยืนยันการลบข่าวรายการนี้หรือไม่?')) return;
             const id = Number(b.getAttribute('data-del-news'));
             await window.IE_AUTH.getClient().from('portal_news').delete().eq('id', id);
+            await fetchAllAdminData();
+            renderDashboard();
+          });
+        });
+      }
+
+      function renderDocsTab() {
+        const body = document.getElementById('admin-tab-body');
+        body.innerHTML = `
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <span class="eyebrow">เพิ่มเอกสาร / แบบฟอร์มสาขา</span>
+              <h3 style="margin-bottom:14px;">อัปโหลดไฟล์เอกสารหรือเพิ่มลิงก์เข้าศูนย์ดาวน์โหลด</h3>
+              <div id="doc-form-alert" style="display:none;padding:12px;border-radius:10px;margin-bottom:14px;font-weight:600;font-size:0.88rem;"></div>
+              <form id="add-doc-form" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="grid-2" style="gap:12px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">หมวดหมู่เอกสาร *</label>
+                    <select id="nd-cat" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                      <option value="dept">⚙️ เอกสารเฉพาะสาขา IE-KSU (โครงงาน/สหกิจ/แล็บ)</option>
+                      <option value="registration">📝 ลงทะเบียน / เพิ่ม-ถอน / เทียบโอน</option>
+                      <option value="general">🪪 ขอใบรับรอง / บัตร นศ. / ทั่วไป</option>
+                      <option value="status">🔄 ลาพัก / รักษาสภาพ / ย้ายสาขา</option>
+                      <option value="graduation">🎓 ขอสำเร็จการศึกษา & รับปริญญา</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">รหัสแบบฟอร์ม *</label>
+                    <input type="text" id="nd-code" required class="search-input" style="width:100%;min-width:0;" placeholder="เช่น IE-01 หรือ สหกิจ-01" />
+                  </div>
+                </div>
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">ชื่อเอกสาร / แบบฟอร์ม *</label>
+                  <input type="text" id="nd-title" required class="search-input" style="width:100%;min-width:0;" placeholder="เช่น แบบฟอร์มเสนอหัวข้อโครงงานวิศวกรรมอุตสาหการ" />
+                </div>
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">คำอธิบายการใช้งาน</label>
+                  <textarea id="nd-desc" rows="2" class="search-input" style="width:100%;min-width:0;" placeholder="ระบุคำแนะนำสั้นๆ สำหรับนักศึกษา..."></textarea>
+                </div>
+                <div class="grid-2" style="gap:12px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">อัปโหลดไฟล์ (PDF / Word / Excel)</label>
+                    <input type="file" id="nd-file" accept=".pdf,.doc,.docx,.xls,.xlsx" class="search-input" style="width:100%;min-width:0;background:#fff;" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">ชนิดไฟล์ที่แสดง</label>
+                    <select id="nd-type" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                      <option value="PDF">PDF</option>
+                      <option value="DOCX">Word (DOCX)</option>
+                      <option value="XLSX">Excel (XLSX)</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">หรือวางลิงก์ Google Drive / URL ภายนอก (หากไม่อัปโหลดไฟล์)</label>
+                  <input type="url" id="nd-url" class="search-input" style="width:100%;min-width:0;" placeholder="https://drive.google.com/file/d/..." />
+                </div>
+                <button type="submit" id="nd-submit" class="btn btn-crimson">📂 บันทึกขึ้นหน้าดาวน์โหลดเอกสารทันที</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+                <h3 style="margin:0;">เอกสารที่เพิ่มผ่าน Admin (${dbDocs.length} ฉบับ)</h3>
+                <a href="downloads.html" target="_blank" class="btn btn-outline btn-sm">เปิดหน้าดาวน์โหลด ↗</a>
+              </div>
+              <p style="font-size:0.86rem;color:var(--ink-500);margin-bottom:16px;">แสดงร่วมกับแบบฟอร์มงานทะเบียน มกส. มาตรฐานอีก 26 ฉบับ (รวม ${26 + dbDocs.length} ฉบับ)</p>
+              ${dbDocs.length === 0 ? `
+                <div style="padding:28px;text-align:center;background:var(--bg-canvas);border-radius:12px;color:var(--ink-500);font-size:0.9rem;">
+                  ปัจจุบันหน้าเว็บมีแบบฟอร์มงานทะเบียน มกส. (สวท.ทบ 01 – 21) ครบ 26 ฉบับแล้ว สามารถอัปโหลดแบบฟอร์มเฉพาะของสาขา IE เพิ่มเติมจากฟอร์มด้านซ้ายได้ทุกเมื่อครับ
+                </div>
+              ` : `
+                <div style="display:flex;flex-direction:column;gap:10px;max-height:540px;overflow-y:auto;">
+                  ${dbDocs.map((d) => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border-light);border-radius:12px;background:var(--bg-canvas);">
+                      <div style="min-width:0;flex:1;">
+                        <span class="tag" style="margin-bottom:4px;display:inline-block;">${esc(d.doc_code || 'IE-DOC')} • ${esc(d.file_type || 'PDF')}</span>
+                        <div style="font-weight:700;font-size:0.93rem;">${esc(d.title_th)}</div>
+                        <a href="${esc(d.file_url)}" target="_blank" rel="noopener" style="font-size:0.8rem;color:var(--crimson-700);">เปิดไฟล์ทดสอบ ↗</a>
+                      </div>
+                      <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;padding:4px 10px;font-size:0.76rem;" data-del-doc="${d.id}">ลบ</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('add-doc-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const sb = window.IE_AUTH.getClient();
+          const u = window.IE_AUTH.getUser();
+          const btn = document.getElementById('nd-submit');
+          const al = document.getElementById('doc-form-alert');
+          const fileObj = (document.getElementById('nd-file').files || [])[0];
+          let finalUrl = document.getElementById('nd-url').value.trim();
+
+          if (!fileObj && !finalUrl) {
+            al.style.display = 'block';
+            al.style.background = '#fef2f2';
+            al.style.color = '#dc2626';
+            al.textContent = 'กรุณาเลือกไฟล์อัปโหลด หรือวางลิงก์ URL อย่างใดอย่างหนึ่งครับ';
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = 'กำลังอัปโหลดและบันทึกข้อมูล...';
+
+          if (fileObj) {
+            const ext = (fileObj.name.split('.').pop() || 'pdf').toLowerCase();
+            const safePath = `docs/${Date.now()}.${ext}`;
+            const up = await sb.storage.from('portal-media').upload(safePath, fileObj, { upsert: true });
+            if (up.error) {
+              btn.disabled = false;
+              btn.textContent = '📂 บันทึกขึ้นหน้าดาวน์โหลดเอกสารทันที';
+              al.style.display = 'block';
+              al.style.background = '#fef2f2';
+              al.style.color = '#dc2626';
+              al.textContent = 'อัปโหลดไฟล์ไม่สำเร็จ: ' + up.error.message;
+              return;
+            }
+            const pub = sb.storage.from('portal-media').getPublicUrl(safePath);
+            if (pub && pub.data && pub.data.publicUrl) {
+              finalUrl = pub.data.publicUrl;
+            }
+          }
+
+          const { error } = await sb.from('portal_documents').insert({
+            doc_code: document.getElementById('nd-code').value.trim(),
+            category: document.getElementById('nd-cat').value,
+            title_th: document.getElementById('nd-title').value.trim(),
+            description_th: document.getElementById('nd-desc').value.trim() || null,
+            file_url: finalUrl,
+            file_type: document.getElementById('nd-type').value,
+            is_published: true,
+            created_by: u ? u.id : null
+          });
+
+          btn.disabled = false;
+          btn.textContent = '📂 บันทึกขึ้นหน้าดาวน์โหลดเอกสารทันที';
+          if (error) {
+            al.style.display = 'block';
+            al.style.background = '#fef2f2';
+            al.style.color = '#dc2626';
+            al.textContent = 'บันทึกเอกสารไม่สำเร็จ: ' + error.message;
+            return;
+          }
+          await fetchAllAdminData();
+          renderDashboard();
+        });
+
+        body.querySelectorAll('[data-del-doc]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!confirm('ยืนยันการลบเอกสารรายการนี้หรือไม่?')) return;
+            const id = Number(b.getAttribute('data-del-doc'));
+            await window.IE_AUTH.getClient().from('portal_documents').delete().eq('id', id);
             await fetchAllAdminData();
             renderDashboard();
           });

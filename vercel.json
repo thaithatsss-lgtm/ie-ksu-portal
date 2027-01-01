@@ -12,6 +12,8 @@
     { "source": "/news", "destination": "/student-life.html" },
     { "source": "/careers", "destination": "/curriculum.html" },
     { "source": "/exam", "destination": "/coe-exam.html" },
-    { "source": "/quiz", "destination": "/coe-exam.html" }
+    { "source": "/quiz", "destination": "/coe-exam.html" },
+    { "source": "/docs", "destination": "/downloads.html" },
+    { "source": "/forms", "destination": "/downloads.html" }
   ]
 }
