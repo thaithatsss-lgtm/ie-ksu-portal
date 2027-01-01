@@ -1,4 +1,131 @@
-// คลังแบบฟอร์มและเอกสารคำร้องนักศึกษา ดึงข้อมูลจริงจาก งานทะเบียนและประมวลผล มหาวิทยาลัยกาฬสินธุ์ (https://re.ksu.ac.th/?page=135434)
+// คลังระบบสารสนเทศนักศึกษา (https://th.ksu.ac.th/สำหรับนักศึกษา) และแบบฟอร์มคำร้องงานทะเบียน (https://re.ksu.ac.th/?page=135434)
+window.IE_STUDENT_SYSTEM_GROUPS = [
+  {
+    id: 'academic',
+    icon: '🎓',
+    titleTh: 'สำหรับนักศึกษาเกี่ยวกับผลการเรียนและกิจกรรม',
+    titleEn: 'Academic Services, Grades & Activity Transcript',
+    items: [
+      {
+        titleTh: 'ระบบบริการการศึกษา (ESS)',
+        titleEn: 'Educational Service System (ESS)',
+        badgeTh: 'ใช้บ่อยที่สุด',
+        badgeEn: 'Primary Portal',
+        highlight: true,
+        descTh: 'ลงทะเบียนเรียน ตรวจสอบตารางเรียน ตารางสอบ และดูผลการเรียน',
+        descEn: 'Course registration, class/exam schedules, and academic grades',
+        url: 'https://ess.ksu.ac.th/ksu/registration/'
+      },
+      {
+        titleTh: 'ระบบประเมินการเรียนการสอน',
+        titleEn: 'Teaching & Course Evaluation System',
+        descTh: 'ประเมินผลการเรียนการสอนรายวิชาและอาจารย์ผู้สอนประจำภาคเรียน',
+        descEn: 'End-of-semester instructor and course evaluation portal',
+        url: 'https://ess.ksu.ac.th/KSUTE/Account/Login'
+      },
+      {
+        titleTh: 'ระบบทะเบียนกิจกรรม',
+        titleEn: 'Student Activity Transcript System',
+        descTh: 'ตรวจสอบประวัติการเข้าร่วมกิจกรรมและชั่วโมงกิจกรรมนักศึกษา',
+        descEn: 'Track student activity participation hours and records',
+        url: 'https://eisksu.ksu.ac.th/student/'
+      },
+      {
+        titleTh: 'ระบบตอบแบบสอบถามภาวะผู้มีงานทำ | ผู้สำเร็จการศึกษา',
+        titleEn: 'Graduate Employment Survey Portal',
+        descTh: 'สำหรับนักศึกษาชั้นปีสุดท้ายและบัณฑิตกรอกข้อมูลภาวะการมีงานทำก่อนรับปริญญา',
+        descEn: 'Mandatory employment status survey for graduating students',
+        url: 'https://regisgraduate.ksu.ac.th/'
+      }
+    ]
+  },
+  {
+    id: 'loan',
+    icon: '💰',
+    titleTh: 'สำหรับนักศึกษาเกี่ยวกับกองทุนกู้ยืม (กยศ.)',
+    titleEn: 'Student Loan Fund Systems',
+    items: [
+      {
+        titleTh: 'ระบบกองทุนกู้ยืมเพื่อการศึกษา [ระบบใหม่]',
+        titleEn: 'KSU Student Loan System (New Portal)',
+        badgeTh: 'ระบบใหม่',
+        badgeEn: 'New',
+        highlight: true,
+        descTh: 'ระบบยื่นคำขอกู้ยืมและติดตามสถานะทุนกู้ยืมเพื่อการศึกษา ม.กาฬสินธุ์',
+        descEn: 'Apply for and track KSU student loan applications',
+        url: 'https://ess.ks.ksu.ac.th/KSULoan/Account/Login.aspx'
+      },
+      {
+        titleTh: 'ระบบกองทุนกู้ยืมเพื่อการศึกษา [ระบบเดิมนามน]',
+        titleEn: 'KSU Student Loan System (Legacy Namon Portal)',
+        badgeTh: 'ระบบเดิมนามน',
+        badgeEn: 'Legacy',
+        descTh: 'ระบบฐานข้อมูลกองทุนกู้ยืมเพื่อการศึกษา (ระบบเดิมพื้นที่นามน)',
+        descEn: 'Legacy student loan records portal (Namon campus)',
+        url: 'https://kls.ksu.ac.th/'
+      }
+    ]
+  },
+  {
+    id: 'it',
+    icon: '🌐',
+    titleTh: 'เกี่ยวกับระบบไอที อินเทอร์เน็ต และอีเมลมหาวิทยาลัย',
+    titleEn: 'University IT, Wi-Fi Account & Email Services',
+    items: [
+      {
+        titleTh: 'สร้างหรือเปลี่ยนรหัสการใช้งานอินเทอร์เน็ตมหาวิทยาลัย',
+        titleEn: 'KSU LDAP Internet & Wi-Fi Password Management',
+        descTh: 'เปิดใช้งานบัญชีหรือเปลี่ยนรหัสผ่าน Wi-Fi มหาวิทยาลัย (LDAP Internet Username)',
+        descEn: 'Activate or reset your university LDAP internet and Wi-Fi account',
+        url: 'https://acc.ksu.ac.th/'
+      },
+      {
+        titleTh: 'E-mail มหาวิทยาลัย (@ksu.ac.th)',
+        titleEn: 'KSU Student Webmail (@ksu.ac.th)',
+        descTh: 'เข้าใช้งานอีเมลสถาบันสำหรับนักศึกษาเพื่อรับข่าวสารและใช้สิทธิ์ซอฟต์แวร์การศึกษา',
+        descEn: 'Official @ksu.ac.th student email login',
+        url: 'http://mail.ksu.ac.th'
+      },
+      {
+        titleTh: 'แจ้งปัญหาการใช้งานด้านเทคโนโลยีสารสนเทศ',
+        titleEn: 'KSU IT Service & Helpdesk',
+        descTh: 'แจ้งเหตุขัดข้องหรือขอรับความช่วยเหลือด้านระบบเครือข่ายและบัญชีไอที',
+        descEn: 'Report technical issues or request IT support',
+        url: 'https://itservice.ksu.ac.th/'
+      }
+    ]
+  },
+  {
+    id: 'learning',
+    icon: '📚',
+    titleTh: 'สำหรับนักศึกษาเกี่ยวกับการเรียนรู้ ห้องสมุด และวิชาการ',
+    titleEn: 'E-Learning, Library OPAC & Academic Affairs',
+    items: [
+      {
+        titleTh: 'E-learning KSU',
+        titleEn: 'KSU E-Learning (LMS)',
+        descTh: 'ระบบการจัดการเรียนรู้ออนไลน์ ดาวน์โหลดเอกสารประกอบการสอนและส่งงานรายวิชา',
+        descEn: 'Online learning management system and course materials',
+        url: 'http://lms.ksu.ac.th'
+      },
+      {
+        titleTh: 'บริการสืบค้นทรัพยากรห้องสมุด (OPAC)',
+        titleEn: 'KSU Library Catalog Search (OPAC)',
+        descTh: 'สืบค้นหนังสือ ตำราวิศวกรรม วิทยานิพนธ์ และสื่อสิ่งพิมพ์ในห้องสมุด มกส.',
+        descEn: 'Search books, journals, and engineering textbooks in KSU Library',
+        url: 'http://opac.ksu.ac.th/'
+      },
+      {
+        titleTh: 'เว็บไซต์สำนักส่งเสริมวิชาการและงานทะเบียน',
+        titleEn: 'Office of Academic Promotion and Registration',
+        descTh: 'ติดตามประกาศมหาวิทยาลัย ปฏิทินการศึกษา และกำหนดการลงทะเบียนเรียน',
+        descEn: 'Official academic calendar, announcements, and university regulations',
+        url: 'http://asr.ksu.ac.th/th/'
+      }
+    ]
+  }
+];
+
 window.IE_DOCUMENT_CATEGORIES = [
   { id: 'all', th: 'เอกสารทั้งหมด', en: 'All Documents', icon: '📂' },
   { id: 'popular', th: 'ใช้บ่อยที่สุด', en: 'Most Used', icon: '⭐' },
