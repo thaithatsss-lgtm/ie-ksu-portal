@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>ระบบจัดการหลังบ้าน (Admin Portal) | IE KSU มหาวิทยาลัยกาฬสินธุ์</title>
   <link rel="icon" href="assets/images/brand/ie-icon.png" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=8" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=11" />
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -39,10 +39,10 @@
   </main>
 
   <div id="site-footer-mount"></div>
-  <script src="assets/js/site-data.js?v=8"></script>
-  <script src="assets/js/coe-questions.js?v=8"></script>
-  <script src="assets/js/supabase-client.js?v=8"></script>
-  <script src="assets/js/app.js?v=8"></script>
+  <script src="assets/js/site-data.js?v=11"></script>
+  <script src="assets/js/coe-questions.js?v=11"></script>
+  <script src="assets/js/supabase-client.js?v=11"></script>
+  <script src="assets/js/app.js?v=11"></script>
   <script>
     (function () {
       const SUBJECTS = window.IE_COE_SUBJECTS || [];
@@ -57,6 +57,8 @@
       let dbCustomQ = [];
       let dbNews = [];
       let dbDocs = [];
+      let dbAlumni = [];
+      let dbCoop = [];
       let dbAdmins = [];
 
       function esc(str) {
@@ -190,12 +192,14 @@
 
       async function fetchAllAdminData() {
         const sb = window.IE_AUTH.getClient();
-        const [mRes, aRes, qRes, nRes, dRes, admRes] = await Promise.all([
+        const [mRes, aRes, qRes, nRes, dRes, alRes, cpRes, admRes] = await Promise.all([
           sb.from('member_profiles').select('*').order('created_at', { ascending: false }),
           sb.from('coe_exam_attempts').select('*').order('created_at', { ascending: false }),
           sb.from('coe_custom_questions').select('*').order('created_at', { ascending: false }),
           sb.from('portal_news').select('*').order('created_at', { ascending: false }),
           sb.from('portal_documents').select('*').order('created_at', { ascending: false }),
+          sb.from('alumni_entries').select('*').order('created_at', { ascending: false }),
+          sb.from('coop_projects').select('*').order('created_at', { ascending: false }),
           sb.from('admin_emails').select('*').order('created_at', { ascending: true })
         ]);
         dbMembers = (mRes && mRes.data) || [];
@@ -203,6 +207,8 @@
         dbCustomQ = (qRes && qRes.data) || [];
         dbNews = (nRes && nRes.data) || [];
         dbDocs = (dRes && dRes.data) || [];
+        dbAlumni = (alRes && alRes.data) || [];
+        dbCoop = (cpRes && cpRes.data) || [];
         dbAdmins = (admRes && admRes.data) || [];
       }
 
@@ -290,20 +296,25 @@
               <div style="font-size:0.8rem;color:var(--ink-500);">มาตรฐาน ${BASE_Q.length} + เพิ่มใหม่ ${dbCustomQ.length} ข้อ</div>
             </div>
             <div class="card" style="padding:20px 22px;">
-              <div style="font-size:0.82rem;color:var(--ink-500);">ข่าวสารที่โพสต์เพิ่มผ่านระบบ</div>
-              <div style="font-size:2rem;font-weight:800;font-family:var(--font-en);color:var(--ink-950);">${dbNews.length} ข่าว</div>
-              <div style="font-size:0.8rem;color:var(--ink-500);">+ คลังข่าวเดิมบนเว็บ 26 รายการ</div>
+              <div style="font-size:0.82rem;color:var(--ink-500);">เครือข่ายศิษย์เก่า & สหกิจศึกษา</div>
+              <div style="font-size:2rem;font-weight:800;font-family:var(--font-en);color:var(--ink-950);">${dbAlumni.length + dbCoop.length} รายการ</div>
+              <div style="font-size:0.8rem;color:${(dbAlumni.filter(x => x.approval_status === 'pending').length + dbCoop.filter(x => x.approval_status === 'pending').length) > 0 ? 'var(--crimson-700);font-weight:700' : 'var(--ink-500)'};">
+                ศิษย์เก่า ${dbAlumni.length} • สหกิจ ${dbCoop.length} (รออนุมัติ ${dbAlumni.filter(x => x.approval_status === 'pending').length + dbCoop.filter(x => x.approval_status === 'pending').length})
+              </div>
             </div>
           </div>
 
           <!-- ADMIN MODULE TABS -->
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
             <div class="coe-tabs" style="margin-bottom:0;">
-              <button type="button" class="coe-tab-btn ${activeTab === 'members' ? 'active' : ''}" data-admtab="members">👥 สมาชิก & สถิติสอบ กว.</button>
-              <button type="button" class="coe-tab-btn ${activeTab === 'questions' ? 'active' : ''}" data-admtab="questions">📝 จัดการคลังข้อสอบ กว.</button>
-              <button type="button" class="coe-tab-btn ${activeTab === 'news' ? 'active' : ''}" data-admtab="news">📰 โพสต์ข่าว & อัปโหลดรูป</button>
-              <button type="button" class="coe-tab-btn ${activeTab === 'docs' ? 'active' : ''}" data-admtab="docs">📂 เอกสารดาวน์โหลด (${26 + dbDocs.length})</button>
-              <button type="button" class="coe-tab-btn ${activeTab === 'admins' ? 'active' : ''}" data-admtab="admins">🔐 สิทธิ์ผู้ดูแลระบบ (${dbAdmins.length})</button>
+              <button type="button" class="coe-tab-btn ${activeTab === 'members' ? 'active' : ''}" data-admtab="members">👥 สมาชิก & สอบ กว.</button>
+              <button type="button" class="coe-tab-btn ${activeTab === 'alumni_coop' ? 'active' : ''}" data-admtab="alumni_coop">
+                🏆 ศิษย์เก่า & สหกิจ (${dbAlumni.length + dbCoop.length})${(dbAlumni.filter(x => x.approval_status === 'pending').length + dbCoop.filter(x => x.approval_status === 'pending').length) > 0 ? ` <span style="background:#dc2626;color:#fff;padding:1px 7px;border-radius:999px;font-size:0.74rem;margin-left:4px;">รอ ${dbAlumni.filter(x => x.approval_status === 'pending').length + dbCoop.filter(x => x.approval_status === 'pending').length}</span>` : ''}
+              </button>
+              <button type="button" class="coe-tab-btn ${activeTab === 'questions' ? 'active' : ''}" data-admtab="questions">📝 คลังข้อสอบ กว.</button>
+              <button type="button" class="coe-tab-btn ${activeTab === 'news' ? 'active' : ''}" data-admtab="news">📰 โพสต์ข่าว & รูป</button>
+              <button type="button" class="coe-tab-btn ${activeTab === 'docs' ? 'active' : ''}" data-admtab="docs">📂 เอกสาร (${26 + dbDocs.length})</button>
+              <button type="button" class="coe-tab-btn ${activeTab === 'admins' ? 'active' : ''}" data-admtab="admins">🔐 สิทธิ์ Admin (${dbAdmins.length})</button>
             </div>
             <button type="button" class="btn btn-outline btn-sm" id="adm-refresh-btn">↻ รีเฟรชข้อมูลล่าสุด</button>
           </div>
@@ -324,6 +335,7 @@
         });
 
         if (activeTab === 'members') renderMembersTab();
+        if (activeTab === 'alumni_coop') renderAlumniCoopAdminTab();
         if (activeTab === 'questions') renderQuestionsTab();
         if (activeTab === 'news') renderNewsTab();
         if (activeTab === 'docs') renderDocsTab();
@@ -891,6 +903,424 @@
             await fetchAllAdminData();
             renderDashboard();
           });
+        });
+      }
+
+      function downloadCsvBlob(filename, headers, rowArrays) {
+        const lines = rowArrays.map((cols) =>
+          cols.map((c) => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')
+        );
+        const csv = '\uFEFF' + headers.join(',') + '\n' + lines.join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      function parseCsvRows(text) {
+        const clean = text.replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < clean.length; i++) {
+          const ch = clean[i];
+          if (inQuotes) {
+            if (ch === '"' && clean[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(cur.trim());
+              cur = '';
+            } else if (ch === '\n' || ch === '\r') {
+              if (ch === '\r' && clean[i + 1] === '\n') i++;
+              row.push(cur.trim());
+              if (row.some((cell) => cell !== '')) rows.push(row);
+              row = [];
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+        }
+        row.push(cur.trim());
+        if (row.some((cell) => cell !== '')) rows.push(row);
+        return rows;
+      }
+
+      function renderAlumniCoopAdminTab() {
+        const body = document.getElementById('admin-tab-body');
+        const pendingAlumni = dbAlumni.filter((x) => x.approval_status === 'pending');
+        const pendingCoop = dbCoop.filter((x) => x.approval_status === 'pending');
+        const totalPending = pendingAlumni.length + pendingCoop.length;
+
+        const statusBadge = (st) => {
+          if (st === 'approved') return `<span class="tag tag-emerald">✓ อนุมัติแล้ว</span>`;
+          if (st === 'rejected') return `<span class="tag" style="background:#fef2f2;color:#dc2626;">✕ ปฏิเสธ</span>`;
+          return `<span class="tag tag-gold">⏳ รออนุมัติ</span>`;
+        };
+
+        body.innerHTML = `
+          <!-- PENDING APPROVAL QUEUE -->
+          <div class="card" style="margin-bottom:24px;border:1.5px solid ${totalPending > 0 ? 'rgba(143,24,44,0.35)' : 'var(--border-light)'};background:${totalPending > 0 ? '#fffaf9' : '#fff'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+              <div>
+                <span class="eyebrow">MODERATION & APPROVAL QUEUE</span>
+                <h3 style="margin:0;">⏳ รายการรออนุมัติจากสมาชิก (${totalPending} รายการ)</h3>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="alumni-coop.html" target="_blank" class="btn btn-outline btn-sm">เปิดหน้าศิษย์เก่า & สหกิจ ↗</a>
+              </div>
+            </div>
+
+            ${totalPending === 0 ? `
+              <div style="padding:18px;border-radius:12px;background:var(--bg-canvas);color:var(--ink-500);font-size:0.9rem;text-align:center;">
+                ✓ ไม่มีรายการค้างรออนุมัติในขณะนี้ (เมื่อศิษย์เก่าหรือนักศึกษาส่งข้อมูลใหม่ จะแสดงที่นี่เพื่อให้กดอนุมัติใน 1 คลิก)
+              </div>
+            ` : `
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                ${pendingAlumni.map((a) => `
+                  <div style="padding:14px 18px;background:#fff;border:1px solid var(--border-medium);border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                    <div style="flex:1;min-width:240px;">
+                      <span class="tag tag-gold" style="margin-bottom:4px;display:inline-block;">🏆 ทำเนียบศิษย์เก่า</span>
+                      <div style="font-weight:700;font-size:1rem;">${esc(a.full_name)} (${esc(a.grad_cohort)} • ${esc(a.program_track)})</div>
+                      <div style="font-size:0.88rem;color:var(--crimson-700);font-weight:600;">${esc(a.job_title)} @ ${esc(a.company_name)} (${esc(a.province)})</div>
+                      ${a.advice_quote ? `<div style="font-size:0.83rem;color:var(--ink-600);margin-top:4px;">ฝากถึงรุ่นน้อง: “${esc(a.advice_quote)}”</div>` : ''}
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-crimson btn-sm" data-app-alumni="${a.id}" data-st="approved">✓ อนุมัติขึ้นเว็บ</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-app-alumni="${a.id}" data-st="rejected">✕ ปฏิเสธ</button>
+                      <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" data-del-alumni="${a.id}">ลบ</button>
+                    </div>
+                  </div>
+                `).join('')}
+
+                ${pendingCoop.map((c) => `
+                  <div style="padding:14px 18px;background:#fff;border:1px solid var(--border-medium);border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                    <div style="flex:1;min-width:240px;">
+                      <span class="tag tag-gold" style="margin-bottom:4px;display:inline-block;">🏭 สหกิจศึกษา & โปรเจกต์ (${esc(c.academic_year)})</span>
+                      <div style="font-weight:700;font-size:1rem;">${esc(c.project_title_th)}</div>
+                      <div style="font-size:0.88rem;color:var(--crimson-700);font-weight:600;">สถานประกอบการ: ${esc(c.company_name)} (${esc(c.province)})</div>
+                      <div style="font-size:0.84rem;color:var(--ink-600);">ผู้จัดทำ: ${esc(c.student_names)} • อาจารย์นิเทศ: ${esc(c.advisor_name)}</div>
+                      ${c.key_result_metric ? `<div style="font-size:0.83rem;color:var(--emerald-700);font-weight:600;margin-top:2px;">📈 ผลลัพธ์: ${esc(c.key_result_metric)}</div>` : ''}
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-crimson btn-sm" data-app-coop="${c.id}" data-st="approved">✓ อนุมัติขึ้นเว็บ</button>
+                      <button type="button" class="btn btn-outline btn-sm" data-app-coop="${c.id}" data-st="rejected">✕ ปฏิเสธ</button>
+                      <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" data-del-coop="${c.id}">ลบ</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- ALUMNI TABLE & EXPORT -->
+          <div class="card" style="margin-bottom:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+              <div>
+                <h3 style="margin:0 0 4px;">🏆 ฐานข้อมูลทำเนียบศิษย์เก่าทั้งหมด (${dbAlumni.length} รายการ)</h3>
+                <p style="margin:0;font-size:0.85rem;color:var(--ink-500);">ส่งออกเป็น Excel เพื่อใช้ทำรายงานภาวะการมีงานทำและประกันคุณภาพหลักสูตร</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-tpl-alumni-csv">📄 ต้นแบบ CSV</button>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;">
+                  📤 นำเข้า CSV
+                  <input type="file" id="inp-import-alumni-csv" accept=".csv" style="display:none;" />
+                </label>
+                <button type="button" class="btn btn-crimson btn-sm" id="btn-export-alumni-csv">📥 ส่งออก Excel (.CSV)</button>
+              </div>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table class="credit-table">
+                <thead>
+                  <tr>
+                    <th>ชื่อ - นามสกุล / รุ่น</th>
+                    <th>ตำแหน่ง / บริษัท / จังหวัด</th>
+                    <th>ใบ กว. / รับสหกิจ</th>
+                    <th>สถานะ</th>
+                    <th>จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${dbAlumni.map((a) => `
+                    <tr>
+                      <td>
+                        <strong>${esc(a.full_name)}</strong><br/>
+                        <span style="font-size:0.8rem;color:var(--ink-500);">${esc(a.grad_cohort)} • ${esc(a.program_track)}</span>
+                      </td>
+                      <td>
+                        <strong>${esc(a.job_title)}</strong><br/>
+                        <span style="font-size:0.82rem;color:var(--ink-600);">${esc(a.company_name)} ${a.province ? `(${esc(a.province)})` : ''}</span>
+                      </td>
+                      <td style="font-size:0.84rem;">
+                        ${esc(a.coe_license_status)}<br/>
+                        <span style="color:var(--ink-500);">${a.open_for_coop ? '🏭 รับสหกิจ' : ''} ${a.willing_to_mentor ? '🤝 แนะแนว' : ''}</span>
+                      </td>
+                      <td>${statusBadge(a.approval_status)}</td>
+                      <td style="white-space:nowrap;">
+                        ${a.approval_status !== 'approved'
+                          ? `<button type="button" class="btn btn-crimson btn-sm" style="padding:4px 10px;font-size:0.76rem;" data-app-alumni="${a.id}" data-st="approved">อนุมัติ</button>`
+                          : `<button type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.76rem;" data-app-alumni="${a.id}" data-st="pending">พักแสดง</button>`}
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.76rem;color:#dc2626;" data-del-alumni="${a.id}">ลบ</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- CO-OP & PROJECTS TABLE & EXPORT -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+              <div>
+                <h3 style="margin:0 0 4px;">🏭 ฐานข้อมูลสหกิจศึกษา & โครงงานทั้งหมด (${dbCoop.length} รายการ)</h3>
+                <p style="margin:0;font-size:0.85rem;color:var(--ink-500);">รวบรวมแหล่งฝึกงาน สวัสดิการ และผลลัพธ์โครงงานสหกิจศึกษาของนักศึกษา</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-tpl-coop-csv">📄 ต้นแบบ CSV</button>
+                <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;">
+                  📤 นำเข้า CSV
+                  <input type="file" id="inp-import-coop-csv" accept=".csv" style="display:none;" />
+                </label>
+                <button type="button" class="btn btn-crimson btn-sm" id="btn-export-coop-csv">📥 ส่งออก Excel (.CSV)</button>
+              </div>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table class="credit-table">
+                <thead>
+                  <tr>
+                    <th>ปี / หัวข้อโครงงาน</th>
+                    <th>สถานประกอบการ / จังหวัด</th>
+                    <th>ผู้จัดทำ / อาจารย์นิเทศ</th>
+                    <th>สถานะ</th>
+                    <th>จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${dbCoop.map((c) => `
+                    <tr>
+                      <td>
+                        <span class="tag" style="margin-bottom:3px;display:inline-block;">${esc(c.placement_type)} • ${esc(c.academic_year)}</span>
+                        <div style="font-weight:700;font-size:0.9rem;">${esc(c.project_title_th)}</div>
+                        ${c.key_result_metric ? `<div style="font-size:0.79rem;color:var(--emerald-700);">📈 ${esc(c.key_result_metric)}</div>` : ''}
+                      </td>
+                      <td style="font-size:0.86rem;">
+                        <strong>${esc(c.company_name)}</strong><br/>
+                        <span style="color:var(--ink-500);">${esc(c.province)} • ${esc(c.allowance_info || '')}</span>
+                      </td>
+                      <td style="font-size:0.84rem;">
+                        ${esc(c.student_names)}<br/>
+                        <span style="color:var(--ink-500);">อ.นิเทศ: ${esc(c.advisor_name)}</span>
+                      </td>
+                      <td>${statusBadge(c.approval_status)}</td>
+                      <td style="white-space:nowrap;">
+                        ${c.approval_status !== 'approved'
+                          ? `<button type="button" class="btn btn-crimson btn-sm" style="padding:4px 10px;font-size:0.76rem;" data-app-coop="${c.id}" data-st="approved">อนุมัติ</button>`
+                          : `<button type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.76rem;" data-app-coop="${c.id}" data-st="pending">พักแสดง</button>`}
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.76rem;color:#dc2626;" data-del-coop="${c.id}">ลบ</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        const sb = window.IE_AUTH.getClient();
+        const u = window.IE_AUTH.getUser();
+
+        body.querySelectorAll('[data-app-alumni]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const id = Number(b.getAttribute('data-app-alumni'));
+            const st = b.getAttribute('data-st');
+            await sb.from('alumni_entries').update({
+              approval_status: st,
+              approved_by: u ? u.id : null,
+              updated_at: new Date().toISOString()
+            }).eq('id', id);
+            await fetchAllAdminData();
+            renderDashboard();
+          });
+        });
+
+        body.querySelectorAll('[data-del-alumni]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!confirm('ยืนยันการลบข้อมูลศิษย์เก่ารายการนี้หรือไม่?')) return;
+            const id = Number(b.getAttribute('data-del-alumni'));
+            await sb.from('alumni_entries').delete().eq('id', id);
+            await fetchAllAdminData();
+            renderDashboard();
+          });
+        });
+
+        body.querySelectorAll('[data-app-coop]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const id = Number(b.getAttribute('data-app-coop'));
+            const st = b.getAttribute('data-st');
+            await sb.from('coop_projects').update({
+              approval_status: st,
+              approved_by: u ? u.id : null,
+              updated_at: new Date().toISOString()
+            }).eq('id', id);
+            await fetchAllAdminData();
+            renderDashboard();
+          });
+        });
+
+        body.querySelectorAll('[data-del-coop]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!confirm('ยืนยันการลบข้อมูลสหกิจศึกษารายการนี้หรือไม่?')) return;
+            const id = Number(b.getAttribute('data-del-coop'));
+            await sb.from('coop_projects').delete().eq('id', id);
+            await fetchAllAdminData();
+            renderDashboard();
+          });
+        });
+
+        document.getElementById('btn-tpl-alumni-csv').addEventListener('click', () => {
+          downloadCsvBlob(
+            'IE-KSU-Alumni-Template.csv',
+            ['ชื่อ-นามสกุล', 'รุ่น/ปีที่จบ', 'หลักสูตร', 'บริษัท', 'กลุ่มอุตสาหกรรม', 'ตำแหน่ง', 'สายงาน IE', 'จังหวัด', 'สถานะใบ กว.', 'ทักษะ', 'รับสหกิจ(ใช่/ไม่ใช่)', 'ยินดีแนะแนว(ใช่/ไม่ใช่)', 'ช่องทางติดต่อสาธารณะ', 'ข้อความฝากถึงรุ่นน้อง'],
+            [['นายตัวอย่าง วิศวกร', 'รุ่น IE66 / 2569', 'วศ.บ. วิศวกรรมอุตสาหการ', 'บริษัท ตัวอย่าง จำกัด', 'ยานยนต์และชิ้นส่วน', 'Production Engineer', 'Production / วิศวกรรมการผลิต', 'ชลบุรี', 'ได้รับใบ กว. (ภาคีวิศวกร)', 'Lean, ISO 9001', 'ใช่', 'ใช่', 'example@company.com', 'ตั้งใจฝึกปฏิบัติในห้องแล็บและสหกิจศึกษา']]
+          );
+        });
+
+        document.getElementById('inp-import-alumni-csv').addEventListener('change', async (e) => {
+          const f = (e.target.files || [])[0];
+          if (!f) return;
+          const txt = await f.text();
+          const parsed = parseCsvRows(txt);
+          if (parsed.length < 2) {
+            alert('ไฟล์ CSV ไม่มีข้อมูลแถวที่จะนำเข้า');
+            return;
+          }
+          const payloads = parsed.slice(1).filter((r) => r[0] && r[3]).map((r) => ({
+            user_id: u ? u.id : null,
+            full_name: r[0],
+            grad_cohort: r[1] || 'ศิษย์เก่า IE-KSU',
+            program_track: r[2] || 'วศ.บ. วิศวกรรมอุตสาหการ',
+            company_name: r[3],
+            industry_sector: r[4] || 'การผลิตและอุตสาหกรรมทั่วไป',
+            job_title: r[5] || 'Engineer',
+            ie_field: r[6] || 'Production / วิศวกรรมการผลิต',
+            province: r[7] || '',
+            coe_license_status: r[8] || 'กำลังเตรียมสอบ กว.',
+            skills_certifications: r[9] || null,
+            open_for_coop: r[10] === 'ใช่' || r[10] === 'true',
+            willing_to_mentor: r[11] !== 'ไม่ใช่',
+            public_contact: r[12] || null,
+            advice_quote: r[13] || null,
+            submitter_role: 'admin',
+            approval_status: 'approved'
+          }));
+          if (payloads.length === 0) {
+            alert('ไม่พบแถวข้อมูลที่ครบถ้วน (ต้องมีชื่อ-นามสกุล และชื่อบริษัท)');
+            return;
+          }
+          const { error } = await sb.from('alumni_entries').insert(payloads);
+          if (error) {
+            alert('นำเข้าไม่สำเร็จ: ' + error.message);
+            return;
+          }
+          alert(`นำเข้าข้อมูลศิษย์เก่าสำเร็จ ${payloads.length} รายการ`);
+          await fetchAllAdminData();
+          renderDashboard();
+        });
+
+        document.getElementById('btn-tpl-coop-csv').addEventListener('click', () => {
+          downloadCsvBlob(
+            'IE-KSU-Coop-Template.csv',
+            ['ปีการศึกษา', 'ประเภท', 'บริษัท/สถานประกอบการ', 'จังหวัด', 'นิคมอุตสาหกรรม', 'แผนกที่เข้าฝึก', 'เบี้ยเลี้ยง', 'ที่พัก/รถรับส่ง', 'หัวข้อโครงงาน', 'นักศึกษาผู้จัดทำ', 'อาจารย์นิเทศ', 'หมวดหมู่ IE', 'เครื่องมือที่ใช้', 'ผลลัพธ์เด่น', 'บทคัดย่อ'],
+            [['1/2569', 'สหกิจศึกษา (4 เดือน)', 'บริษัท ตัวอย่าง จำกัด', 'ระยอง', 'นิคมฯ อีสเทิร์นซีบอร์ด', 'แผนกวิศวกรรมการผลิต', 'มีเบี้ยเลี้ยงรายวัน/รายเดือน', 'มีรถรับ-ส่งพนักงาน', 'การลดของเสียในสายการผลิตด้วย QC 7 Tools', 'นายนักศึกษา ตัวอย่าง', 'ผศ.ดร.อามิณฑ์ หล้าวงศ์', 'Quality & Defect Reduction / ลดของเสีย QC', 'QC 7 Tools, Why-Why Analysis', 'ลดของเสียจาก 5.2% เหลือ 1.8%', 'ศึกษากระบวนการผลิตและลดของเสียหน้างานจริงตลอด 16 สัปดาห์']]
+          );
+        });
+
+        document.getElementById('inp-import-coop-csv').addEventListener('change', async (e) => {
+          const f = (e.target.files || [])[0];
+          if (!f) return;
+          const txt = await f.text();
+          const parsed = parseCsvRows(txt);
+          if (parsed.length < 2) {
+            alert('ไฟล์ CSV ไม่มีข้อมูลแถวที่จะนำเข้า');
+            return;
+          }
+          const payloads = parsed.slice(1).filter((r) => r[2] && r[8]).map((r) => ({
+            user_id: u ? u.id : null,
+            academic_year: r[0] || '1/2569',
+            placement_type: r[1] || 'สหกิจศึกษา (4 เดือน)',
+            company_name: r[2],
+            province: r[3] || '-',
+            industrial_estate: r[4] || null,
+            department_placed: r[5] || null,
+            allowance_info: r[6] || 'ไม่ระบุ',
+            accommodation_info: r[7] || 'ไม่ระบุ',
+            project_title_th: r[8],
+            student_names: r[9] || '-',
+            advisor_name: r[10] || 'คณาจารย์สาขาวิชาวิศวกรรมอุตสาหการ',
+            ie_topic_category: r[11] || 'Lean & Productivity / เพิ่มผลผลิต',
+            ie_tools_used: r[12] || null,
+            key_result_metric: r[13] || null,
+            project_abstract: r[14] || r[8],
+            submitter_role: 'admin',
+            approval_status: 'approved'
+          }));
+          if (payloads.length === 0) {
+            alert('ไม่พบแถวข้อมูลที่ครบถ้วน (ต้องมีชื่อบริษัท และหัวข้อโครงงาน)');
+            return;
+          }
+          const { error } = await sb.from('coop_projects').insert(payloads);
+          if (error) {
+            alert('นำเข้าไม่สำเร็จ: ' + error.message);
+            return;
+          }
+          alert(`นำเข้าข้อมูลสหกิจศึกษาสำเร็จ ${payloads.length} รายการ`);
+          await fetchAllAdminData();
+          renderDashboard();
+        });
+
+        document.getElementById('btn-export-alumni-csv').addEventListener('click', () => {
+          downloadCsvBlob(
+            `IE-KSU-Alumni-${new Date().toISOString().slice(0, 10)}.csv`,
+            ['สถานะ', 'ชื่อ-นามสกุล', 'รุ่น/ปีที่จบ', 'หลักสูตร', 'บริษัท', 'กลุ่มอุตสาหกรรม', 'ตำแหน่ง', 'สายงาน IE', 'จังหวัด', 'สถานะใบ กว.', 'ทักษะ', 'รับสหกิจ', 'ยินดีแนะแนว', 'ช่องทางติดต่อสาธารณะ'],
+            dbAlumni.map((a) => [
+              a.approval_status, a.full_name, a.grad_cohort, a.program_track,
+              a.company_name, a.industry_sector, a.job_title, a.ie_field,
+              a.province, a.coe_license_status, a.skills_certifications || '',
+              a.open_for_coop ? 'ใช่' : 'ไม่ใช่', a.willing_to_mentor ? 'ใช่' : 'ไม่ใช่',
+              a.public_contact || ''
+            ])
+          );
+        });
+
+        document.getElementById('btn-export-coop-csv').addEventListener('click', () => {
+          downloadCsvBlob(
+            `IE-KSU-Coop-Projects-${new Date().toISOString().slice(0, 10)}.csv`,
+            ['สถานะ', 'ปีการศึกษา', 'ประเภท', 'บริษัท/สถานประกอบการ', 'จังหวัด', 'นิคมฯ', 'แผนก', 'เบี้ยเลี้ยง', 'ที่พัก/รถรับส่ง', 'หัวข้อโครงงาน', 'นักศึกษาผู้จัดทำ', 'อาจารย์นิเทศ', 'หมวดหมู่ IE', 'เครื่องมือที่ใช้', 'ผลลัพธ์เด่น'],
+            dbCoop.map((c) => [
+              c.approval_status, c.academic_year, c.placement_type, c.company_name,
+              c.province, c.industrial_estate || '', c.department_placed || '',
+              c.allowance_info || '', c.accommodation_info || '',
+              c.project_title_th, c.student_names, c.advisor_name,
+              c.ie_topic_category, c.ie_tools_used || '', c.key_result_metric || ''
+            ])
+          );
         });
       }
 

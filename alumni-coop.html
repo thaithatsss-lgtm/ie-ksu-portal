@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เครือข่ายศิษย์เก่า & ฐานข้อมูลสหกิจศึกษา | IE KSU มหาวิทยาลัยกาฬสินธุ์</title>
+  <meta name="description" content="ฐานข้อมูลทำเนียบเครือข่ายศิษย์เก่าวิศวกรรมอุตสาหการ และคลังข้อมูลสถานประกอบการ-โครงงานสหกิจศึกษา สาขาวิชาวิศวกรรมอุตสาหการ มหาวิทยาลัยกาฬสินธุ์" />
+  <link rel="icon" href="assets/images/brand/ie-icon.png" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=11" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <!-- PAGE BANNER -->
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html" data-th="หน้าหลัก" data-en="Home">หน้าหลัก</a>
+          <span>/</span>
+          <span data-th="เครือข่ายศิษย์เก่า & คลังสหกิจศึกษา" data-en="Alumni Network & Co-op Database">เครือข่ายศิษย์เก่า & คลังสหกิจศึกษา</span>
+        </div>
+        <h1 data-th="ฐานข้อมูลเครือข่ายศิษย์เก่า & คลังโครงงานสหกิจศึกษา IE-KSU"
+            data-en="IE-KSU Alumni Career Network & Cooperative Education Archive">
+          ฐานข้อมูลเครือข่ายศิษย์เก่า & คลังโครงงานสหกิจศึกษา IE-KSU
+        </h1>
+        <p data-th="เชื่อมโยงเครือข่ายวิศวกรศิษย์เก่า สถานประกอบการสหกิจศึกษา และผลงานโครงงานแก้ปัญหาอุตสาหกรรมจริง เพื่อการส่งต่อโอกาสทางวิชาชีพสู่รุ่นน้องวิศวกรรมอุตสาหการ ม.กาฬสินธุ์"
+           data-en="Connecting IE-KSU engineering alumni, industrial Co-op partner factories, and real-world productivity improvement projects.">
+          เชื่อมโยงเครือข่ายวิศวกรศิษย์เก่า สถานประกอบการสหกิจศึกษา และผลงานโครงงานแก้ปัญหาอุตสาหกรรมจริง เพื่อการส่งต่อโอกาสทางวิชาชีพสู่รุ่นน้องวิศวกรรมอุตสาหการ ม.กาฬสินธุ์
+        </p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:38px;">
+      <div class="container">
+        <!-- MEMBER SUBMISSION & APPROVAL POLICY BANNER -->
+        <div id="ac-member-bar" style="margin-bottom:24px;"></div>
+
+        <!-- MY PENDING / SUBMITTED ITEMS (VISIBLE WHEN SIGNED IN & HAS PENDING ITEMS) -->
+        <div id="ac-my-submissions" style="margin-bottom:24px;display:none;"></div>
+
+        <!-- MAIN 2-TAB SWITCHER (SINGLE MENU -> SEPARATE TABS INSIDE) -->
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:26px;">
+          <div class="coe-tabs" style="margin-bottom:0;" role="tablist">
+            <button type="button" class="coe-tab-btn active" id="tab-btn-alumni" data-actab="alumni">
+              🏆 ทำเนียบเครือข่ายศิษย์เก่า <span id="cnt-pill-alumni" style="opacity:0.75;"></span>
+            </button>
+            <button type="button" class="coe-tab-btn" id="tab-btn-coop" data-actab="coop">
+              🏭 ฐานข้อมูลสหกิจศึกษา & โปรเจกต์สหกิจ <span id="cnt-pill-coop" style="opacity:0.75;"></span>
+            </button>
+          </div>
+
+          <div id="ac-quick-action-btns" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+        </div>
+
+        <!-- VIEW 1: ALUMNI DIRECTORY -->
+        <div id="view-alumni"></div>
+
+        <!-- VIEW 2: CO-OP & PROJECTS DATABASE -->
+        <div id="view-coop" style="display:none;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SUBMISSION & DETAIL MODAL -->
+  <div id="ac-modal" class="modal-backdrop"></div>
+
+  <div id="site-footer-mount"></div>
+
+  <script src="assets/js/site-data.js?v=11"></script>
+  <script src="assets/js/supabase-client.js?v=11"></script>
+  <script src="assets/js/app.js?v=11"></script>
+  <script>
+    (function () {
+      const FACULTY_LIST = ((window.IE_KSU_DATA && window.IE_KSU_DATA.faculty) || []).map((f) => f.nameTh);
+
+      const IE_FIELDS = [
+        'Production / วิศวกรรมการผลิต',
+        'QC & QA / ควบคุมและประกันคุณภาพ',
+        'Maintenance / วิศวกรรมซ่อมบำรุง',
+        'Planning & Logistics / วางแผนและโลจิสติกส์',
+        'Automation & CAD/CAM / ระบบอัตโนมัติ',
+        'Safety & Environment / ความปลอดภัย (จป.)',
+        'Management & Business / บริหารและธุรกิจ'
+      ];
+
+      const INDUSTRIES = [
+        'ยานยนต์และชิ้นส่วน',
+        'อิเล็กทรอนิกส์และไฟฟ้า',
+        'เครื่องจักรกลและระบบอัตโนมัติ',
+        'อาหารและเครื่องดื่ม',
+        'พลาสติกและบรรจุภัณฑ์',
+        'โลจิสติกส์และคลังสินค้า',
+        'พลังงานและปิโตรเคมี',
+        'ภาครัฐ / รัฐวิสาหกิจ / การศึกษา',
+        'การผลิตและอุตสาหกรรมทั่วไป'
+      ];
+
+      const COOP_TOPICS = [
+        'Lean & Productivity / เพิ่มผลผลิต',
+        'Quality & Defect Reduction / ลดของเสีย QC',
+        'Work Study & Ergonomics / การศึกษางานและออกแบบเครื่องมือ',
+        'Maintenance & TPM / วิศวกรรมซ่อมบำรุง',
+        'Automation, CNC & PLC / ระบบอัตโนมัติ',
+        'Warehouse & Logistics / คลังสินค้าและโลจิสติกส์',
+        'Safety & Environment / ความปลอดภัยและสิ่งแวดล้อม'
+      ];
+
+      let activeTab = new URLSearchParams(window.location.search).get('tab') === 'coop' ? 'coop' : 'alumni';
+      let alumniRows = [];
+      let coopRows = [];
+      let loading = true;
+
+      // Filters
+      let alumniSearch = '';
+      let alumniFieldFilter = 'all';
+      let alumniCoopOnly = false;
+
+      let coopSearch = '';
+      let coopTopicFilter = 'all';
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function initialsOf(name) {
+        const clean = String(name || '')
+          .replace(/^(นาย|นางสาว|นาง|น\.ส\.|ว่าที่ร้อยตรี|ดร\.|ผศ\.|รศ\.)\s*/g, '')
+          .trim();
+        return clean ? clean.slice(0, 2) : 'IE';
+      }
+
+      async function fetchRecords() {
+        loading = true;
+        if (!window.IE_AUTH) return;
+        await window.IE_AUTH.ready();
+        const sb = window.IE_AUTH.getClient();
+        if (!sb) return;
+
+        const [aRes, cRes] = await Promise.all([
+          sb.from('alumni_entries').select('*').order('created_at', { ascending: false }),
+          sb.from('coop_projects').select('*').order('created_at', { ascending: false })
+        ]);
+
+        alumniRows = (aRes && aRes.data) || [];
+        coopRows = (cRes && cRes.data) || [];
+        loading = false;
+        renderAll();
+      }
+
+      function requireRegisteredMember(reasonText, callback) {
+        const u = window.IE_AUTH && window.IE_AUTH.getUser();
+        if (u) {
+          callback();
+          return;
+        }
+        if (window.openAuthModal) {
+          window.openAuthModal({
+            tab: 'register',
+            reason: reasonText || 'กรุณาลงทะเบียนสมาชิกหรือเข้าสู่ระบบก่อนป้อนข้อมูลเข้าสู่ฐานข้อมูลสาขา',
+            onSuccess: async () => {
+              await fetchRecords();
+              callback();
+            }
+          });
+        }
+      }
+
+      function renderMemberHeaderBar() {
+        const bar = document.getElementById('ac-member-bar');
+        const qBtns = document.getElementById('ac-quick-action-btns');
+        const myBox = document.getElementById('ac-my-submissions');
+        const u = window.IE_AUTH && window.IE_AUTH.getUser();
+        const p = window.IE_AUTH && window.IE_AUTH.getProfile();
+        const isAdmin = window.IE_AUTH && window.IE_AUTH.isAdmin();
+
+        if (qBtns) {
+          qBtns.innerHTML = `
+            <button type="button" class="btn ${activeTab === 'alumni' ? 'btn-crimson' : 'btn-outline'} btn-sm" id="btn-open-alumni-form">
+              ➕ บันทึกข้อมูลศิษย์เก่า
+            </button>
+            <button type="button" class="btn ${activeTab === 'coop' ? 'btn-crimson' : 'btn-outline'} btn-sm" id="btn-open-coop-form">
+              ➕ บันทึกข้อมูลสหกิจ & โปรเจกต์
+            </button>
+          `;
+          document.getElementById('btn-open-alumni-form').addEventListener('click', () => {
+            requireRegisteredMember('เฉพาะสมาชิกที่ลงทะเบียนแล้วเท่านั้นที่สามารถบันทึกข้อมูลทำเนียบศิษย์เก่าได้', () => openAlumniFormModal());
+          });
+          document.getElementById('btn-open-coop-form').addEventListener('click', () => {
+            requireRegisteredMember('เฉพาะสมาชิกที่ลงทะเบียนแล้วเท่านั้นที่สามารถบันทึกข้อมูลสหกิจศึกษาและโครงงานได้', () => openCoopFormModal());
+          });
+        }
+
+        if (!bar) return;
+
+        if (!u) {
+          bar.innerHTML = `
+            <div class="card" style="padding:18px 24px;background:linear-gradient(135deg,#fff 0%,var(--crimson-50) 100%);border:1.5px solid rgba(143,24,44,0.22);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+              <div>
+                <span class="tag tag-gold" style="margin-bottom:4px;display:inline-block;">🔒 ระบบฐานข้อมูลสมาชิก IE-KSU</span>
+                <div style="font-size:0.92rem;color:var(--ink-800);margin-top:3px;">
+                  ศิษย์เก่า นักศึกษา และคณาจารย์ที่ต้องการเพิ่มข้อมูลทำเนียบศิษย์เก่าหรือโครงงานสหกิจศึกษา <strong>ต้องลงทะเบียนและเข้าสู่ระบบสมาชิกก่อนเท่านั้น</strong> โดยข้อมูลใหม่จะแสดงผลหลังผ่านการตรวจสอบอนุมัติจากอาจารย์ผู้ดูแลระบบ
+                </div>
+              </div>
+              <button type="button" class="btn btn-crimson btn-sm" id="ac-signin-cta">
+                ✨ ลงทะเบียนสมาชิก / เข้าสู่ระบบ
+              </button>
+            </div>
+          `;
+          document.getElementById('ac-signin-cta').addEventListener('click', () => {
+            if (window.openAuthModal) {
+              window.openAuthModal({
+                tab: 'register',
+                reason: 'ลงทะเบียนสมาชิกหรือเข้าสู่ระบบเพื่อร่วมบันทึกข้อมูลศิษย์เก่าและสหกิจศึกษา'
+              });
+            }
+          });
+          if (myBox) myBox.style.display = 'none';
+          return;
+        }
+
+        const roleLabel = window.IE_AUTH.memberTypeLabel(p && p.member_type);
+        bar.innerHTML = `
+          <div class="card" style="padding:16px 22px;background:var(--emerald-50);border-color:rgba(5,150,105,0.28);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="tag tag-emerald">✓ ยืนยันตัวตนสมาชิกแล้ว</span>
+              <strong style="color:var(--ink-950);">${esc((p && p.full_name) || u.email)}</strong>
+              <span style="font-size:0.86rem;color:var(--ink-600);">(${esc(roleLabel)} • ${isAdmin ? 'สิทธิ์อาจารย์ Admin ข้อมูลอนุมัติทันที' : 'ข้อมูลที่ส่งจะเข้าคิวรออาจารย์อนุมัติก่อนเผยแพร่'})</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              ${isAdmin ? `<a href="admin.html" class="btn btn-primary btn-sm">⚙️ อนุมัติข้อมูลในหน้า Admin</a>` : ''}
+            </div>
+          </div>
+        `;
+
+        // Check user's own pending/rejected submissions
+        const myPendingAlumni = alumniRows.filter((r) => r.user_id === u.id && r.approval_status !== 'approved');
+        const myPendingCoop = coopRows.filter((r) => r.user_id === u.id && r.approval_status !== 'approved');
+        if (myBox && (myPendingAlumni.length > 0 || myPendingCoop.length > 0)) {
+          myBox.style.display = 'block';
+          myBox.innerHTML = `
+            <div class="card" style="padding:18px 22px;background:#fffbeb;border:1px solid #fde68a;">
+              <strong style="display:block;font-family:var(--font-heading);color:#92400e;margin-bottom:8px;">
+                ⏳ รายการข้อมูลที่คุณส่งไว้และกำลังรออาจารย์ตรวจสอบอนุมัติ (${myPendingAlumni.length + myPendingCoop.length} รายการ)
+              </strong>
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:0.89rem;">
+                ${myPendingAlumni.map((a) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:8px 12px;border-radius:10px;border:1px solid #fef3c7;">
+                    <span>🏆 <strong>[ทำเนียบศิษย์เก่า]</strong> ${esc(a.full_name)} — ${esc(a.job_title)} @ ${esc(a.company_name)}</span>
+                    <span class="tag tag-gold">${a.approval_status === 'rejected' ? 'ไม่ผ่านอนุมัติ' : 'รออนุมัติ'}</span>
+                  </div>
+                `).join('')}
+                ${myPendingCoop.map((c) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:8px 12px;border-radius:10px;border:1px solid #fef3c7;">
+                    <span>🏭 <strong>[สหกิจ/โปรเจกต์]</strong> ${esc(c.project_title_th)} (${esc(c.company_name)})</span>
+                    <span class="tag tag-gold">${c.approval_status === 'rejected' ? 'ไม่ผ่านอนุมัติ' : 'รออนุมัติ'}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (myBox) {
+          myBox.style.display = 'none';
+        }
+      }
+
+      function switchMainTab(tab) {
+        activeTab = tab;
+        document.getElementById('tab-btn-alumni').classList.toggle('active', tab === 'alumni');
+        document.getElementById('tab-btn-coop').classList.toggle('active', tab === 'coop');
+        document.getElementById('view-alumni').style.display = tab === 'alumni' ? 'block' : 'none';
+        document.getElementById('view-coop').style.display = tab === 'coop' ? 'block' : 'none';
+        renderMemberHeaderBar();
+      }
+
+      function renderAlumniView() {
+        const mount = document.getElementById('view-alumni');
+        const approved = alumniRows.filter((r) => r.approval_status === 'approved');
+        const pill = document.getElementById('cnt-pill-alumni');
+        if (pill) pill.textContent = `(${approved.length})`;
+
+        if (loading) {
+          mount.innerHTML = `<div class="card" style="text-align:center;padding:48px;">กำลังโหลดข้อมูลทำเนียบศิษย์เก่า...</div>`;
+          return;
+        }
+
+        const uniqueCompanies = new Set(approved.map((a) => (a.company_name || '').trim()).filter(Boolean)).size;
+        const coeHolders = approved.filter((a) => String(a.coe_license_status || '').includes('ได้รับใบ กว.')).length;
+        const coopReady = approved.filter((a) => a.open_for_coop || a.willing_to_mentor).length;
+
+        const q = alumniSearch.trim().toLowerCase();
+        const filtered = approved.filter((a) => {
+          if (alumniFieldFilter !== 'all' && a.ie_field !== alumniFieldFilter) return false;
+          if (alumniCoopOnly && !a.open_for_coop) return false;
+          if (!q) return true;
+          const hay = [
+            a.full_name, a.grad_cohort, a.program_track, a.company_name,
+            a.industry_sector, a.job_title, a.ie_field, a.province, a.skills_certifications
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        mount.innerHTML = `
+          <!-- KPI STRIP -->
+          <div class="grid-4" style="margin-bottom:24px;">
+            <div class="card" style="padding:18px 20px;">
+              <div style="font-size:0.8rem;color:var(--ink-500);">ศิษย์เก่าในทำเนียบ</div>
+              <div style="font-size:1.85rem;font-weight:800;font-family:var(--font-en);color:var(--ink-950);">${approved.length} ท่าน</div>
+              <div style="font-size:0.78rem;color:var(--ink-500);">ผ่านการยืนยันข้อมูลแล้ว</div>
+            </div>
+            <div class="card" style="padding:18px 20px;">
+              <div style="font-size:0.8rem;color:var(--ink-500);">บริษัท/โรงงานเครือข่าย</div>
+              <div style="font-size:1.85rem;font-weight:800;font-family:var(--font-en);color:var(--crimson-700);">${uniqueCompanies} แห่ง</div>
+              <div style="font-size:0.78rem;color:var(--ink-500);">กระจายในนิคมอุตสาหกรรมชั้นนำ</div>
+            </div>
+            <div class="card" style="padding:18px 20px;">
+              <div style="font-size:0.8rem;color:var(--ink-500);">ได้รับใบอนุญาต กว. แล้ว</div>
+              <div style="font-size:1.85rem;font-weight:800;font-family:var(--font-en);color:var(--emerald-700);">${coeHolders} ท่าน</div>
+              <div style="font-size:0.78rem;color:var(--ink-500);">วิศวกรควบคุมตามเกณฑ์สภาวิศวกร</div>
+            </div>
+            <div class="card" style="padding:18px 20px;">
+              <div style="font-size:0.8rem;color:var(--ink-500);">พร้อมแนะแนว / รับรุ่นน้องสหกิจ</div>
+              <div style="font-size:1.85rem;font-weight:800;font-family:var(--font-en);color:var(--ink-950);">${coopReady} ท่าน</div>
+              <div style="font-size:0.78rem;color:var(--ink-500);">เครือข่ายพี่ช่วยน้อง IE-KSU</div>
+            </div>
+          </div>
+
+          <!-- SEARCH & FILTER TOOLBAR -->
+          <div class="card" style="padding:20px 22px;margin-bottom:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+              <input type="search" id="alumni-search-inp" class="search-input" style="flex:1;min-width:250px;"
+                     value="${esc(alumniSearch)}"
+                     placeholder="🔍 ค้นหาชื่อรุ่นพี่, รุ่น/ปีที่จบ, ชื่อบริษัท, ตำแหน่ง, จังหวัด หรือทักษะ..." />
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;color:var(--crimson-800);background:var(--crimson-50);padding:9px 14px;border-radius:999px;cursor:pointer;">
+                <input type="checkbox" id="alumni-coop-chk" ${alumniCoopOnly ? 'checked' : ''} />
+                <span>🏭 เฉพาะบริษัทที่เปิดรับรุ่นน้องฝึกสหกิจ</span>
+              </label>
+            </div>
+            <div class="filter-tabs" id="alumni-field-tabs">
+              <button type="button" class="filter-btn ${alumniFieldFilter === 'all' ? 'active' : ''}" data-afield="all">ทุกสายงาน (${approved.length})</button>
+              ${IE_FIELDS.map((f) => {
+                const cnt = approved.filter((a) => a.ie_field === f).length;
+                return `<button type="button" class="filter-btn ${alumniFieldFilter === f ? 'active' : ''}" data-afield="${esc(f)}">${esc(f.split(' / ')[0])} (${cnt})</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- ALUMNI CARDS GRID -->
+          ${filtered.length === 0 ? `
+            <div class="card" style="text-align:center;padding:48px 24px;">
+              <div style="font-size:2.2rem;margin-bottom:8px;">🎓</div>
+              <h3 style="margin-bottom:6px;">ไม่พบรายชื่อศิษย์เก่าตามเงื่อนไขที่ค้นหา</h3>
+              <p style="color:var(--ink-500);margin-bottom:16px;">หากคุณคือศิษย์เก่า IE-KSU สามารถร่วมลงทะเบียนฝากโปรไฟล์การทำงานไว้เป็นแรงบันดาลใจให้รุ่นน้องได้เลยครับ</p>
+              <button type="button" class="btn btn-crimson btn-sm" id="empty-add-alumni">➕ เพิ่มข้อมูลศิษย์เก่าของคุณ</button>
+            </div>
+          ` : `
+            <div class="ac-alumni-grid">
+              ${filtered.map((a) => {
+                const skills = String(a.skills_certifications || '')
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter(Boolean);
+                const hasCoe = String(a.coe_license_status || '').includes('ได้รับใบ กว.');
+                return `
+                  <article class="ac-alumni-card">
+                    <div class="ac-alumni-head">
+                      ${a.photo_url ? `
+                        <img src="${esc(a.photo_url)}" alt="${esc(a.full_name)}" class="ac-alumni-avatar" loading="lazy" />
+                      ` : `
+                        <div class="ac-alumni-avatar-fallback">${esc(initialsOf(a.full_name))}</div>
+                      `}
+                      <div style="min-width:0;flex:1;">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+                          <span class="doc-code-badge">${esc(a.grad_cohort)}</span>
+                          <span class="doc-filetype-pill">${esc(a.program_track)}</span>
+                        </div>
+                        <h3 style="font-size:1.12rem;margin:0 0 2px;color:var(--ink-950);">${esc(a.full_name)}</h3>
+                        <div style="font-size:0.9rem;font-weight:700;color:var(--crimson-700);">${esc(a.job_title)}</div>
+                      </div>
+                    </div>
+
+                    <div class="ac-company-box">
+                      <div style="font-weight:700;color:var(--ink-950);font-size:0.95rem;">🏢 ${esc(a.company_name)}</div>
+                      <div style="font-size:0.82rem;color:var(--ink-600);margin-top:2px;">
+                        ${esc(a.industry_sector)} ${a.province ? `• 📍 ${esc(a.province)}` : ''}
+                      </div>
+                    </div>
+
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+                      <span class="tag ${hasCoe ? 'tag-emerald' : ''}">${hasCoe ? '✓ ' : ''}${esc(a.coe_license_status)}</span>
+                      ${a.open_for_coop ? `<span class="tag tag-gold">🏭 บริษัทเปิดรับสหกิจ</span>` : ''}
+                      ${a.willing_to_mentor ? `<span class="tag">🤝 ยินดีแนะแนวรุ่นน้อง</span>` : ''}
+                    </div>
+
+                    ${skills.length > 0 ? `
+                      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;">
+                        ${skills.slice(0, 5).map((sk) => `<span class="sys-host-chip">${esc(sk)}</span>`).join('')}
+                      </div>
+                    ` : ''}
+
+                    ${a.advice_quote ? `
+                      <blockquote class="ac-quote">“${esc(a.advice_quote)}”</blockquote>
+                    ` : ''}
+
+                    ${a.public_contact ? `
+                      <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--border-light);font-size:0.83rem;color:var(--ink-600);">
+                        <strong>ติดต่อแนะแนว:</strong> ${esc(a.public_contact)}
+                      </div>
+                    ` : ''}
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          `}
+        `;
+
+        const sInp = document.getElementById('alumni-search-inp');
+        if (sInp) {
+          sInp.addEventListener('input', (e) => {
+            alumniSearch = e.target.value;
+            renderAlumniView();
+            const el = document.getElementById('alumni-search-inp');
+            if (el) {
+              el.focus();
+              el.setSelectionRange(el.value.length, el.value.length);
+            }
+          });
+        }
+
+        const cChk = document.getElementById('alumni-coop-chk');
+        if (cChk) {
+          cChk.addEventListener('change', (e) => {
+            alumniCoopOnly = e.target.checked;
+            renderAlumniView();
+          });
+        }
+
+        mount.querySelectorAll('[data-afield]').forEach((b) => {
+          b.addEventListener('click', () => {
+            alumniFieldFilter = b.getAttribute('data-afield');
+            renderAlumniView();
+          });
+        });
+
+        const empBtn = document.getElementById('empty-add-alumni');
+        if (empBtn) {
+          empBtn.addEventListener('click', () => {
+            requireRegisteredMember('กรุณาลงทะเบียนสมาชิกก่อนเพิ่มข้อมูลศิษย์เก่า', () => openAlumniFormModal());
+          });
+        }
+      }
+
+      function renderCoopView() {
+        const mount = document.getElementById('view-coop');
+        const approved = coopRows.filter((r) => r.approval_status === 'approved');
+        const pill = document.getElementById('cnt-pill-coop');
+        if (pill) pill.textContent = `(${approved.length})`;
+
+        if (loading) {
+          mount.innerHTML = `<div class="card" style="text-align:center;padding:48px;">กำลังโหลดข้อมูลสหกิจศึกษาและโครงงาน...</div>`;
+          return;
+        }
+
+        const uniqueSites = new Set(approved.map((c) => (c.company_name || '').trim()).filter(Boolean)).size;
+        const paidCnt = approved.filter((c) => String(c.allowance_info || '').includes('มีเบี้ยเลี้ยง') || String(c.allowance_info || '').includes('ทุน')).length;
+
+        const q = coopSearch.trim().toLowerCase();
+        const filtered = approved.filter((c) => {
+          if (coopTopicFilter !== 'all' && c.ie_topic_category !== coopTopicFilter) return false;
+          if (!q) return true;
+          const hay = [
+            c.company_name, c.province, c.industrial_estate, c.department_placed,
+            c.project_title_th, c.project_title_en, c.student_names, c.advisor_name,
+            c.ie_topic_category, c.ie_tools_used, c.key_result_metric, c.project_abstract
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        mount.innerHTML = `
+          <!-- KPI STRIP -->
+          <div class="grid-3" style="margin-bottom:24px;">
+            <div class="card" style="padding:18px 20px;">
+              <div style="font-size:0.8rem;color:var(--ink-500);">โครงงาน & รายงานสหกิจในคลัง</div>
+              <div style="font-size:1.85rem;font-weight:800;font-family:var(--font-en);color:var(--ink-950);">${approved.length} โครงงาน</div>
+              <div style="font-size:0.78rem;color:var(--ink-500);">ผ่านการรับรองจากคณาจารย์</div>
+            </div>
+            <div class="card" style="padding:18px 20px;">
+              <div style="font-size:0.8rem;color:var(--ink-500);">สถานประกอบการ / หน่วยงาน</div>
+              <div style="font-size:1.85rem;font-weight:800;font-family:var(--font-en);color:var(--crimson-700);">${uniqueSites} แห่ง</div>
+              <div style="font-size:0.78rem;color:var(--ink-500);">ข้อมูลแหล่งฝึกงานจริงสำหรับรุ่นน้อง</div>
+            </div>
+            <div class="card" style="padding:18px 20px;">
+              <div style="font-size:0.8rem;color:var(--ink-500);">มีเบี้ยเลี้ยง / ทุนสนับสนุน</div>
+              <div style="font-size:1.85rem;font-weight:800;font-family:var(--font-en);color:var(--emerald-700);">${paidCnt} รายการ</div>
+              <div style="font-size:0.78rem;color:var(--ink-500);">พร้อมข้อมูลที่พักและสวัสดิการโรงงาน</div>
+            </div>
+          </div>
+
+          <!-- SEARCH & TOPIC FILTER -->
+          <div class="card" style="padding:20px 22px;margin-bottom:24px;">
+            <div style="margin-bottom:14px;">
+              <input type="search" id="coop-search-inp" class="search-input" style="width:100%;min-width:0;"
+                     value="${esc(coopSearch)}"
+                     placeholder="🔍 ค้นหาชื่อโรงงาน, จังหวัด/นิคมฯ, หัวข้อโปรเจกต์, เครื่องมือ IE (เช่น Lean, ECRS, QC), ชื่อนักศึกษา หรืออาจารย์นิเทศ..." />
+            </div>
+            <div class="filter-tabs" id="coop-topic-tabs">
+              <button type="button" class="filter-btn ${coopTopicFilter === 'all' ? 'active' : ''}" data-ctopic="all">ทุกหมวดเครื่องมือ IE (${approved.length})</button>
+              ${COOP_TOPICS.map((t) => {
+                const cnt = approved.filter((c) => c.ie_topic_category === t).length;
+                return `<button type="button" class="filter-btn ${coopTopicFilter === t ? 'active' : ''}" data-ctopic="${esc(t)}">${esc(t.split(' / ')[1] || t)} (${cnt})</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- CO-OP PROJECT CARDS -->
+          ${filtered.length === 0 ? `
+            <div class="card" style="text-align:center;padding:48px 24px;">
+              <div style="font-size:2.2rem;margin-bottom:8px;">🏭</div>
+              <h3 style="margin-bottom:6px;">ไม่พบโครงงานสหกิจศึกษาตามคำค้นหา</h3>
+              <p style="color:var(--ink-500);margin-bottom:16px;">นักศึกษาและอาจารย์สามารถร่วมบันทึกข้อมูลสถานประกอบการและโครงงานสหกิจศึกษาเพื่อเป็นคลังความรู้ให้รุ่นน้องได้</p>
+              <button type="button" class="btn btn-crimson btn-sm" id="empty-add-coop">➕ บันทึกข้อมูลสหกิจ & โปรเจกต์</button>
+            </div>
+          ` : `
+            <div class="doc-grid">
+              ${filtered.map((c) => {
+                const imgs = Array.isArray(c.images) ? c.images : [];
+                const cover = imgs[0] || 'assets/images/brand/hero.jpg';
+                const tools = String(c.ie_tools_used || '').split(',').map((s) => s.trim()).filter(Boolean);
+                return `
+                  <article class="ac-coop-card" data-open-coop="${c.id}">
+                    <div class="ac-coop-thumb">
+                      <img src="${esc(cover)}" alt="${esc(c.project_title_th)}" loading="lazy" />
+                      <span class="activity-cat-pill cat-coop">${esc(c.placement_type)} • ปี ${esc(c.academic_year)}</span>
+                    </div>
+                    <div class="ac-coop-body">
+                      <div style="font-size:0.83rem;font-weight:700;color:var(--crimson-700);margin-bottom:4px;">
+                        🏭 ${esc(c.company_name)} (${esc(c.province)})
+                      </div>
+                      <h3 style="font-size:1.1rem;line-height:1.42;margin:0 0 10px;color:var(--ink-950);">
+                        ${esc(c.project_title_th)}
+                      </h3>
+
+                      ${c.key_result_metric ? `
+                        <div class="ac-metric-highlight">
+                          <strong>📈 ผลสัมฤทธิ์โครงงาน:</strong> ${esc(c.key_result_metric)}
+                        </div>
+                      ` : ''}
+
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+                        ${c.allowance_info && c.allowance_info !== 'ไม่ระบุ' ? `<span class="sys-host-chip">💰 ${esc(c.allowance_info)}</span>` : ''}
+                        ${c.accommodation_info && c.accommodation_info !== 'ไม่ระบุ' ? `<span class="sys-host-chip">🏠 ${esc(c.accommodation_info)}</span>` : ''}
+                      </div>
+
+                      ${tools.length > 0 ? `
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;">
+                          ${tools.slice(0, 4).map((tl) => `<span class="doc-filetype-pill">${esc(tl)}</span>`).join('')}
+                        </div>
+                      ` : ''}
+
+                      <div style="font-size:0.83rem;color:var(--ink-600);margin-top:auto;padding-top:12px;border-top:1px solid var(--border-light);">
+                        <div><strong>ผู้จัดทำ:</strong> ${esc(c.student_names)}</div>
+                        <div><strong>อาจารย์นิเทศ/ที่ปรึกษา:</strong> ${esc(c.advisor_name)}</div>
+                      </div>
+
+                      <div style="margin-top:12px;font-family:var(--font-heading);font-size:0.85rem;font-weight:700;color:var(--crimson-700);">
+                        เปิดอ่านบทคัดย่อ & ข้อมูลสวัสดิการโรงงาน →
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          `}
+        `;
+
+        const sInp = document.getElementById('coop-search-inp');
+        if (sInp) {
+          sInp.addEventListener('input', (e) => {
+            coopSearch = e.target.value;
+            renderCoopView();
+            const el = document.getElementById('coop-search-inp');
+            if (el) {
+              el.focus();
+              el.setSelectionRange(el.value.length, el.value.length);
+            }
+          });
+        }
+
+        mount.querySelectorAll('[data-ctopic]').forEach((b) => {
+          b.addEventListener('click', () => {
+            coopTopicFilter = b.getAttribute('data-ctopic');
+            renderCoopView();
+          });
+        });
+
+        mount.querySelectorAll('[data-open-coop]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const id = Number(card.getAttribute('data-open-coop'));
+            const item = approved.find((x) => x.id === id);
+            if (item) openCoopDetailModal(item);
+          });
+        });
+
+        const empBtn = document.getElementById('empty-add-coop');
+        if (empBtn) {
+          empBtn.addEventListener('click', () => {
+            requireRegisteredMember('กรุณาลงทะเบียนสมาชิกก่อนบันทึกข้อมูลสหกิจศึกษา', () => openCoopFormModal());
+          });
+        }
+      }
+
+      function getModalEl() {
+        const modal = document.getElementById('ac-modal');
+        if (!modal.__boundClose) {
+          modal.__boundClose = true;
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('open');
+          });
+        }
+        return modal;
+      }
+
+      function openCoopDetailModal(c) {
+        const modal = getModalEl();
+        const imgs = Array.isArray(c.images) && c.images.length ? c.images : ['assets/images/brand/hero.jpg'];
+        modal.innerHTML = `
+          <div class="modal-dialog modal-lg" role="dialog" aria-modal="true">
+            <div class="modal-header">
+              <div>
+                <span class="tag tag-gold" style="margin-bottom:6px;display:inline-block;">${esc(c.placement_type)} • ปีการศึกษา ${esc(c.academic_year)}</span>
+                <h3 style="margin:0;font-size:1.28rem;">${esc(c.project_title_th)}</h3>
+                ${c.project_title_en ? `<div style="font-size:0.86rem;color:var(--ink-500);margin-top:2px;">${esc(c.project_title_en)}</div>` : ''}
+              </div>
+              <button type="button" class="modal-close" onclick="document.getElementById('ac-modal').classList.remove('open')">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="gallery-stage">
+                <img id="coop-detail-stage" src="${esc(imgs[0])}" alt="${esc(c.project_title_th)}" />
+              </div>
+              ${imgs.length > 1 ? `
+                <div class="gallery-thumbs">
+                  ${imgs.map((im, idx) => `
+                    <button type="button" class="gallery-thumb-btn ${idx === 0 ? 'active' : ''}" data-cimg="${esc(im)}">
+                      <img src="${esc(im)}" alt="" />
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              ${c.key_result_metric ? `
+                <div class="ac-metric-highlight" style="margin-bottom:16px;font-size:0.95rem;">
+                  <strong>📈 ผลลัพธ์เชิงวิศวกรรมที่โดดเด่น:</strong> ${esc(c.key_result_metric)}
+                </div>
+              ` : ''}
+
+              <div class="grid-2" style="gap:14px;margin-bottom:18px;">
+                <div style="background:var(--bg-canvas);padding:14px 16px;border-radius:12px;border:1px solid var(--border-light);font-size:0.9rem;">
+                  <strong style="display:block;color:var(--crimson-800);margin-bottom:6px;">🏭 ข้อมูลสถานประกอบการ & สวัสดิการ</strong>
+                  <div><strong>บริษัท/หน่วยงาน:</strong> ${esc(c.company_name)}</div>
+                  <div><strong>พื้นที่/นิคมฯ:</strong> ${esc(c.province)} ${c.industrial_estate ? `(${esc(c.industrial_estate)})` : ''}</div>
+                  ${c.department_placed ? `<div><strong>แผนกที่เข้าฝึก:</strong> ${esc(c.department_placed)}</div>` : ''}
+                  <div><strong>เบี้ยเลี้ยง:</strong> ${esc(c.allowance_info || 'ไม่ระบุ')}</div>
+                  <div><strong>ที่พัก/การเดินทาง:</strong> ${esc(c.accommodation_info || 'ไม่ระบุ')}</div>
+                </div>
+                <div style="background:var(--bg-canvas);padding:14px 16px;border-radius:12px;border:1px solid var(--border-light);font-size:0.9rem;">
+                  <strong style="display:block;color:var(--ink-950);margin-bottom:6px;">⚙️ ข้อมูลวิชาการ & เครื่องมือ IE</strong>
+                  <div><strong>นักศึกษาผู้จัดทำ:</strong> ${esc(c.student_names)}</div>
+                  <div><strong>อาจารย์นิเทศ/ที่ปรึกษา:</strong> ${esc(c.advisor_name)}</div>
+                  <div><strong>หมวดหมู่โครงงาน:</strong> ${esc(c.ie_topic_category)}</div>
+                  ${c.ie_tools_used ? `<div><strong>เครื่องมือทาง IE ที่ใช้:</strong> ${esc(c.ie_tools_used)}</div>` : ''}
+                </div>
+              </div>
+
+              <div style="margin-bottom:18px;">
+                <h4 style="font-size:1rem;margin-bottom:6px;">รายละเอียดการปฏิบัติงานและบทคัดย่อโครงงาน</h4>
+                <p style="font-size:0.94rem;line-height:1.75;color:var(--ink-700);margin:0;white-space:pre-line;">${esc(c.project_abstract)}</p>
+              </div>
+
+              ${c.document_url ? `
+                <a href="${esc(c.document_url)}" target="_blank" rel="noopener" class="btn btn-crimson btn-sm">
+                  📄 เปิดดูไฟล์บทคัดย่อ / เอกสารโครงงาน (PDF) ↗
+                </a>
+              ` : ''}
+            </div>
+          </div>
+        `;
+        modal.classList.add('open');
+
+        modal.querySelectorAll('[data-cimg]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.getElementById('coop-detail-stage').src = btn.getAttribute('data-cimg');
+            modal.querySelectorAll('[data-cimg]').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+          });
+        });
+      }
+
+      async function uploadUserFile(fileObj, prefix) {
+        const sb = window.IE_AUTH.getClient();
+        const u = window.IE_AUTH.getUser();
+        const isAdmin = window.IE_AUTH.isAdmin();
+        const ext = (fileObj.name.split('.').pop() || 'jpg').toLowerCase();
+        const path = isAdmin
+          ? `${prefix}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`
+          : `submissions/${u.id}/${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+
+        const up = await sb.storage.from('portal-media').upload(path, fileObj, { upsert: true });
+        if (up.error) throw new Error(up.error.message);
+        const pub = sb.storage.from('portal-media').getPublicUrl(path);
+        return pub && pub.data ? pub.data.publicUrl : '';
+      }
+
+      function openAlumniFormModal() {
+        const modal = getModalEl();
+        const u = window.IE_AUTH.getUser();
+        const p = window.IE_AUTH.getProfile() || {};
+        const isAdmin = window.IE_AUTH.isAdmin();
+
+        modal.innerHTML = `
+          <div class="modal-dialog modal-lg" style="max-width:680px;" role="dialog" aria-modal="true">
+            <div class="modal-header">
+              <div>
+                <span class="tag tag-gold" style="margin-bottom:4px;display:inline-block;">IE-KSU ALUMNI SUBMISSION</span>
+                <h3 style="margin:0;font-size:1.25rem;">🏆 บันทึกข้อมูลทำเนียบเครือข่ายศิษย์เก่า</h3>
+                <div style="font-size:0.84rem;color:var(--ink-500);margin-top:2px;">
+                  ${isAdmin ? 'คุณเป็นผู้ดูแลระบบ (Admin) ข้อมูลจะเผยแพร่บนหน้าเว็บทันที' : 'ข้อมูลจะถูกส่งให้อาจารย์ผู้ดูแลระบบตรวจสอบและกดอนุมัติก่อนเผยแพร่'}
+                </div>
+              </div>
+              <button type="button" class="modal-close" onclick="document.getElementById('ac-modal').classList.remove('open')">✕</button>
+            </div>
+            <div class="modal-body">
+              <div id="af-alert" style="display:none;padding:12px;border-radius:10px;margin-bottom:14px;font-weight:600;font-size:0.88rem;"></div>
+              <form id="alumni-submit-form" style="display:flex;flex-direction:column;gap:13px;">
+                <div class="grid-3" style="gap:10px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">ชื่อ - นามสกุล *</label>
+                    <input type="text" id="af-name" required class="search-input" style="width:100%;min-width:0;" value="${esc(p.full_name || '')}" placeholder="เช่น นายสมชาย ใจดี" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">รุ่น / ปี พ.ศ. ที่จบ *</label>
+                    <input type="text" id="af-cohort" required class="search-input" style="width:100%;min-width:0;" value="${esc(p.grad_cohort || '')}" placeholder="เช่น รุ่น IE65 / จบ 2568" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">หลักสูตรที่จบ *</label>
+                    <select id="af-track" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                      <option value="วศ.บ. วิศวกรรมอุตสาหการ">วศ.บ. วิศวกรรมอุตสาหการ</option>
+                      <option value="วศ.บ. เทียบโอน (ปวส.)">วศ.บ. เทียบโอน (ปวส.)</option>
+                      <option value="ปวส. ช่างกลโรงงาน">ปวส. ช่างกลโรงงาน</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid-2" style="gap:12px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">บริษัท / หน่วยงานปัจจุบัน *</label>
+                    <input type="text" id="af-company" required class="search-input" style="width:100%;min-width:0;" value="${esc(p.company || '')}" placeholder="ระบุชื่อบริษัท/โรงงาน" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">กลุ่มอุตสาหกรรม *</label>
+                    <select id="af-industry" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                      ${INDUSTRIES.map((ind) => `<option value="${esc(ind)}">${esc(ind)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid-3" style="gap:10px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">ตำแหน่งงานปัจจุบัน *</label>
+                    <input type="text" id="af-job" required class="search-input" style="width:100%;min-width:0;" value="${esc(p.job_title || '')}" placeholder="เช่น Production Engineer" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">สายงานหลักทาง IE *</label>
+                    <select id="af-field" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                      ${IE_FIELDS.map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">จังหวัด / นิคมฯ ที่ทำงาน *</label>
+                    <input type="text" id="af-prov" required class="search-input" style="width:100%;min-width:0;" value="${esc(p.province || '')}" placeholder="เช่น ชลบุรี (อมตะซิตี้)" />
+                  </div>
+                </div>
+
+                <div class="grid-2" style="gap:12px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">สถานะใบอนุญาต กว.</label>
+                    <select id="af-coe" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                      <option value="ได้รับใบ กว. (ภาคีวิศวกร)">ได้รับใบ กว. (ภาคีวิศวกร)</option>
+                      <option value="ได้รับใบ กว. (สามัญ/วุฒิวิศวกร)">ได้รับใบ กว. (สามัญ/วุฒิวิศวกร)</option>
+                      <option value="กำลังเตรียมสอบ กว.">กำลังเตรียมสอบ กว.</option>
+                      <option value="สายงานไม่ต้องใช้ใบ กว.">สายงานไม่ต้องใช้ใบ กว.</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">ทักษะเด่น / ใบรับรอง (คั่นด้วยลูกน้ำ)</label>
+                    <input type="text" id="af-skills" class="search-input" style="width:100%;min-width:0;" placeholder="เช่น ISO 9001, Lean, SolidWorks, จป." />
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:18px;flex-wrap:wrap;background:var(--bg-canvas);padding:12px 14px;border-radius:12px;border:1px solid var(--border-light);">
+                  <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.86rem;font-weight:600;cursor:pointer;">
+                    <input type="checkbox" id="af-open-coop" checked />
+                    <span>🏭 บริษัทมีเปิดรับนักศึกษาฝึกสหกิจ / ฝึกงาน</span>
+                  </label>
+                  <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.86rem;font-weight:600;cursor:pointer;">
+                    <input type="checkbox" id="af-mentor" checked />
+                    <span>🤝 ยินดีให้คำปรึกษาแนะแนวสายงานแก่รุ่นน้อง</span>
+                  </label>
+                </div>
+
+                <div class="grid-2" style="gap:12px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">ช่องทางติดต่อสาธารณะ (เฉพาะที่อนุญาตให้แสดง)</label>
+                    <input type="text" id="af-contact" class="search-input" style="width:100%;min-width:0;" placeholder="เช่น อีเมลทำงาน หรือ LinkedIn (ไม่บังคับ)" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">รูปโปรไฟล์ / รูปขณะทำงาน (ไม่บังคับ)</label>
+                    <input type="file" id="af-photo" accept="image/jpeg,image/png,image/webp" class="search-input" style="width:100%;min-width:0;background:#fff;" />
+                  </div>
+                </div>
+
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">ข้อความแนะนำหรือฝากถึงรุ่นน้อง IE-KSU</label>
+                  <textarea id="af-quote" rows="2" class="search-input" style="width:100%;min-width:0;" placeholder="แชร์ประสบการณ์การทำงานหรือการเตรียมตัวสู่วิศวกร..."></textarea>
+                </div>
+
+                <button type="submit" id="af-submit" class="btn btn-crimson btn-lg" style="width:100%;">
+                  ${isAdmin ? '✓ บันทึกและเผยแพร่ขึ้นทำเนียบทันที' : '📩 ส่งข้อมูลให้อาจารย์ตรวจสอบและอนุมัติ'}
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+        modal.classList.add('open');
+
+        document.getElementById('alumni-submit-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('af-submit');
+          const al = document.getElementById('af-alert');
+          btn.disabled = true;
+          btn.textContent = 'กำลังบันทึกข้อมูล...';
+
+          try {
+            let photoUrl = null;
+            const photoFile = (document.getElementById('af-photo').files || [])[0];
+            if (photoFile) {
+              photoUrl = await uploadUserFile(photoFile, 'alumni');
+            }
+
+            const payload = {
+              user_id: u.id,
+              full_name: document.getElementById('af-name').value.trim(),
+              grad_cohort: document.getElementById('af-cohort').value.trim(),
+              program_track: document.getElementById('af-track').value,
+              company_name: document.getElementById('af-company').value.trim(),
+              industry_sector: document.getElementById('af-industry').value,
+              job_title: document.getElementById('af-job').value.trim(),
+              ie_field: document.getElementById('af-field').value,
+              province: document.getElementById('af-prov').value.trim(),
+              coe_license_status: document.getElementById('af-coe').value,
+              skills_certifications: document.getElementById('af-skills').value.trim() || null,
+              open_for_coop: document.getElementById('af-open-coop').checked,
+              willing_to_mentor: document.getElementById('af-mentor').checked,
+              public_contact: document.getElementById('af-contact').value.trim() || null,
+              advice_quote: document.getElementById('af-quote').value.trim() || null,
+              photo_url: photoUrl,
+              submitter_role: isAdmin ? 'admin' : (p.member_type || 'alumni'),
+              approval_status: isAdmin ? 'approved' : 'pending'
+            };
+
+            const { error } = await window.IE_AUTH.getClient().from('alumni_entries').insert(payload);
+            if (error) throw new Error(error.message);
+
+            modal.classList.remove('open');
+            await fetchRecords();
+            switchMainTab('alumni');
+          } catch (err) {
+            btn.disabled = false;
+            btn.textContent = isAdmin ? '✓ บันทึกและเผยแพร่ขึ้นทำเนียบทันที' : '📩 ส่งข้อมูลให้อาจารย์ตรวจสอบและอนุมัติ';
+            al.style.display = 'block';
+            al.style.background = '#fef2f2';
+            al.style.color = '#dc2626';
+            al.textContent = 'บันทึกไม่สำเร็จ: ' + err.message;
+          }
+        });
+      }
+
+      function openCoopFormModal() {
+        const modal = getModalEl();
+        const u = window.IE_AUTH.getUser();
+        const p = window.IE_AUTH.getProfile() || {};
+        const isAdmin = window.IE_AUTH.isAdmin();
+
+        modal.innerHTML = `
+          <div class="modal-dialog modal-lg" style="max-width:740px;" role="dialog" aria-modal="true">
+            <div class="modal-header">
+              <div>
+                <span class="tag tag-gold" style="margin-bottom:4px;display:inline-block;">IE-KSU CO-OP & PROJECT SUBMISSION</span>
+                <h3 style="margin:0;font-size:1.25rem;">🏭 บันทึกข้อมูลสถานประกอบการ & โปรเจกต์สหกิจศึกษา</h3>
+                <div style="font-size:0.84rem;color:var(--ink-500);margin-top:2px;">
+                  ${isAdmin ? 'คุณเป็นผู้ดูแลระบบ (Admin) ข้อมูลจะเผยแพร่บนหน้าเว็บทันที' : 'ข้อมูลจะเข้าคิวรออาจารย์ตรวจสอบและกดอนุมัติก่อนเผยแพร่บนหน้าเว็บไซต์'}
+                </div>
+              </div>
+              <button type="button" class="modal-close" onclick="document.getElementById('ac-modal').classList.remove('open')">✕</button>
+            </div>
+            <div class="modal-body">
+              <div id="cf-alert" style="display:none;padding:12px;border-radius:10px;margin-bottom:14px;font-weight:600;font-size:0.88rem;"></div>
+              <form id="coop-submit-form" style="display:flex;flex-direction:column;gap:13px;">
+                <div class="grid-3" style="gap:10px;">
+                  <div style="grid-column:span 2;">
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">ชื่อบริษัท / โรงงานสถานประกอบการ *</label>
+                    <input type="text" id="cf-company" required class="search-input" style="width:100%;min-width:0;" placeholder="เช่น บริษัท ... จำกัด" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">จังหวัด *</label>
+                    <input type="text" id="cf-prov" required class="search-input" style="width:100%;min-width:0;" placeholder="เช่น ชลบุรี, ระยอง, ขอนแก่น" />
+                  </div>
+                </div>
+
+                <div class="grid-3" style="gap:10px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">นิคมอุตสาหกรรม / พื้นที่</label>
+                    <input type="text" id="cf-estate" class="search-input" style="width:100%;min-width:0;" placeholder="เช่น นิคมฯ อมตะซิตี้" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">แผนกที่เข้าฝึก</label>
+                    <input type="text" id="cf-dept" class="search-input" style="width:100%;min-width:0;" placeholder="เช่น แผนก Production / QC" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">ภาค/ปีการศึกษา *</label>
+                    <input type="text" id="cf-year" required class="search-input" style="width:100%;min-width:0;" value="2/2569" placeholder="เช่น 1/2569" />
+                  </div>
+                </div>
+
+                <div class="grid-3" style="gap:10px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">ประเภทการฝึก/โครงงาน *</label>
+                    <select id="cf-type" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                      <option value="สหกิจศึกษา (4 เดือน)">สหกิจศึกษา (4 เดือน)</option>
+                      <option value="ฝึกงานวิศวกรรม">ฝึกงานวิศวกรรม</option>
+                      <option value="โครงงานวิศวกรรมอุตสาหการ">โครงงานวิศวกรรมอุตสาหการ</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">สวัสดิการเบี้ยเลี้ยง</label>
+                    <select id="cf-allow" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                      <option value="มีเบี้ยเลี้ยงรายวัน/รายเดือน">มีเบี้ยเลี้ยงรายวัน/รายเดือน</option>
+                      <option value="ไม่มีเบี้ยเลี้ยง (มีสวัสดิการอื่น)">ไม่มีเบี้ยเลี้ยง (มีสวัสดิการอื่น)</option>
+                      <option value="ไม่ระบุ">ไม่ระบุ</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">ที่พัก / รถรับ-ส่ง</label>
+                    <select id="cf-accom" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                      <option value="มีทั้งที่พักและรถรับ-ส่ง">มีทั้งที่พักและรถรับ-ส่ง</option>
+                      <option value="มีที่พัก/หอพักสวัสดิการ">มีที่พัก/หอพักสวัสดิการ</option>
+                      <option value="มีรถรับ-ส่งพนักงาน">มีรถรับ-ส่งพนักงาน</option>
+                      <option value="จัดหาที่พักเอง (ใกล้โรงงาน)">จัดหาที่พักเอง (ใกล้โรงงาน)</option>
+                      <option value="ไม่ระบุ">ไม่ระบุ</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">ชื่อหัวข้อโปรเจกต์สหกิจศึกษา (ภาษาไทย) *</label>
+                  <input type="text" id="cf-title-th" required class="search-input" style="width:100%;min-width:0;" placeholder="เช่น การลดของเสียในกระบวนการฉีดพลาสติกด้วยเทคนิค QC 7 Tools" />
+                </div>
+
+                <div class="grid-2" style="gap:12px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">ชื่อนักศึกษาผู้จัดทำ *</label>
+                    <input type="text" id="cf-students" required class="search-input" style="width:100%;min-width:0;" value="${esc(p.member_type === 'student' ? (p.full_name || '') : '')}" placeholder="ระบุชื่อ-นามสกุลผู้จัดทำ" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">อาจารย์นิเทศ / อาจารย์ที่ปรึกษา *</label>
+                    <input type="text" id="cf-advisor" list="ie-faculty-datalist" required class="search-input" style="width:100%;min-width:0;" placeholder="เลือกหรือพิมพ์ชื่ออาจารย์นิเทศ..." />
+                    <datalist id="ie-faculty-datalist">
+                      ${FACULTY_LIST.map((fn) => `<option value="${esc(fn)}"></option>`).join('')}
+                    </datalist>
+                  </div>
+                </div>
+
+                <div class="grid-2" style="gap:12px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">หมวดหมู่โครงงานทาง IE *</label>
+                    <select id="cf-topic" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                      ${COOP_TOPICS.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">เครื่องมือทาง IE ที่ใช้ (คั่นด้วยลูกน้ำ)</label>
+                    <input type="text" id="cf-tools" class="search-input" style="width:100%;min-width:0;" placeholder="เช่น ECRS, QC 7 Tools, Time Study, SolidWorks" />
+                  </div>
+                </div>
+
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">📈 ผลสัมฤทธิ์เชิงตัวเลขที่วัดผลได้ (Highlight)</label>
+                  <input type="text" id="cf-metric" class="search-input" style="width:100%;min-width:0;" placeholder="เช่น ลดของเสียลง 18%, ลดเวลารอบการผลิต 35 วินาที/ชิ้น, ประหยัดต้นทุน 120,000 บาท/ปี" />
+                </div>
+
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">สรุปลักษณะงานสหกิจและบทคัดย่อโครงงาน *</label>
+                  <textarea id="cf-abstract" rows="3" required class="search-input" style="width:100%;min-width:0;" placeholder="อธิบายสภาพปัญหา วิธีการวิเคราะห์ปรับปรุง และประสบการณ์ที่ได้รับจากการฝึกสหกิจ..."></textarea>
+                </div>
+
+                <div class="grid-2" style="gap:12px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">อัปโหลดรูปหน้างาน / โปสเตอร์สรุป (สูงสุด 3 รูป)</label>
+                    <input type="file" id="cf-imgs" accept="image/jpeg,image/png,image/webp" multiple class="search-input" style="width:100%;min-width:0;background:#fff;" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:4px;">ไฟล์บทคัดย่อ PDF (ไม่บังคับ)</label>
+                    <input type="file" id="cf-pdf" accept=".pdf" class="search-input" style="width:100%;min-width:0;background:#fff;" />
+                  </div>
+                </div>
+
+                <button type="submit" id="cf-submit" class="btn btn-crimson btn-lg" style="width:100%;">
+                  ${isAdmin ? '✓ บันทึกและเผยแพร่ขึ้นคลังสหกิจทันที' : '📩 ส่งข้อมูลโครงงานให้อาจารย์ตรวจสอบอนุมัติ'}
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+        modal.classList.add('open');
+
+        document.getElementById('coop-submit-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('cf-submit');
+          const al = document.getElementById('cf-alert');
+          btn.disabled = true;
+          btn.textContent = 'กำลังอัปโหลดไฟล์และบันทึกข้อมูล...';
+
+          try {
+            const imgFiles = Array.from(document.getElementById('cf-imgs').files || []).slice(0, 3);
+            const uploadedImgs = [];
+            for (let i = 0; i < imgFiles.length; i++) {
+              const url = await uploadUserFile(imgFiles[i], 'coop-img');
+              if (url) uploadedImgs.push(url);
+            }
+
+            let docUrl = null;
+            const pdfFile = (document.getElementById('cf-pdf').files || [])[0];
+            if (pdfFile) {
+              docUrl = await uploadUserFile(pdfFile, 'coop-pdf');
+            }
+
+            const payload = {
+              user_id: u.id,
+              company_name: document.getElementById('cf-company').value.trim(),
+              province: document.getElementById('cf-prov').value.trim(),
+              industrial_estate: document.getElementById('cf-estate').value.trim() || null,
+              department_placed: document.getElementById('cf-dept').value.trim() || null,
+              academic_year: document.getElementById('cf-year').value.trim(),
+              placement_type: document.getElementById('cf-type').value,
+              allowance_info: document.getElementById('cf-allow').value,
+              accommodation_info: document.getElementById('cf-accom').value,
+              project_title_th: document.getElementById('cf-title-th').value.trim(),
+              student_names: document.getElementById('cf-students').value.trim(),
+              advisor_name: document.getElementById('cf-advisor').value.trim(),
+              ie_topic_category: document.getElementById('cf-topic').value,
+              ie_tools_used: document.getElementById('cf-tools').value.trim() || null,
+              key_result_metric: document.getElementById('cf-metric').value.trim() || null,
+              project_abstract: document.getElementById('cf-abstract').value.trim(),
+              images: uploadedImgs,
+              document_url: docUrl,
+              submitter_role: isAdmin ? 'admin' : (p.member_type || 'student'),
+              approval_status: isAdmin ? 'approved' : 'pending'
+            };
+
+            const { error } = await window.IE_AUTH.getClient().from('coop_projects').insert(payload);
+            if (error) throw new Error(error.message);
+
+            modal.classList.remove('open');
+            await fetchRecords();
+            switchMainTab('coop');
+          } catch (err) {
+            btn.disabled = false;
+            btn.textContent = isAdmin ? '✓ บันทึกและเผยแพร่ขึ้นคลังสหกิจทันที' : '📩 ส่งข้อมูลโครงงานให้อาจารย์ตรวจสอบอนุมัติ';
+            al.style.display = 'block';
+            al.style.background = '#fef2f2';
+            al.style.color = '#dc2626';
+            al.textContent = 'บันทึกไม่สำเร็จ: ' + err.message;
+          }
+        });
+      }
+
+      function renderAll() {
+        renderMemberHeaderBar();
+        renderAlumniView();
+        renderCoopView();
+        switchMainTab(activeTab);
+      }
+
+      document.querySelectorAll('[data-actab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchMainTab(btn.getAttribute('data-actab')));
+      });
+
+      if (window.IE_AUTH) {
+        window.IE_AUTH.onChange(() => {
+          fetchRecords();
+        });
+      }
+      fetchRecords();
+    })();
+  </script>
+</body>
+</html>
