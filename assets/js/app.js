@@ -54,6 +54,7 @@
     { href: 'facilities.html', th: 'ห้องปฏิบัติการ', en: 'Labs' },
     { href: 'student-life.html', th: 'ข่าว & กิจกรรม', en: 'News' },
     { href: 'coe-exam.html', th: 'ติวสอบ กว.', en: 'COE Exam' },
+    { href: 'downloads.html', th: 'เอกสาร นศ.', en: 'Downloads' },
     { href: 'contact.html', th: 'ติดต่อเรา', en: 'Contact' }
   ];
 
@@ -233,6 +234,7 @@
                 <li><a href="facilities.html">${lang === 'en' ? 'Industrial Laboratories (6)' : 'ห้องปฏิบัติการวิศวกรรม (6 ห้อง)'}</a></li>
                 <li><a href="student-life.html">${lang === 'en' ? 'News, Achievements & Activities' : 'ข่าวสาร ผลงาน และกิจกรรมสาขา'}</a></li>
                 <li><a href="coe-exam.html">${lang === 'en' ? 'COE License Mock Exam Simulator' : 'ระบบฝึกทำข้อสอบจำลองใบ กว. (ฟรี)'}</a></li>
+                <li><a href="downloads.html">${lang === 'en' ? 'Student Forms & Document Center' : 'ศูนย์รวมดาวน์โหลดเอกสารนักศึกษา'}</a></li>
               </ul>
             </div>
 
