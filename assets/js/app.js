@@ -49,10 +49,11 @@
   const NAV_ITEMS = [
     { href: 'index.html', th: 'หน้าหลัก', en: 'Home' },
     { href: 'about.html', th: 'เกี่ยวกับสาขา', en: 'About' },
-    { href: 'curriculum.html', th: 'หลักสูตร & อาชีพ', en: 'Programs' },
+    { href: 'curriculum.html', th: 'หลักสูตร', en: 'Programs' },
     { href: 'faculty.html', th: 'คณาจารย์', en: 'Faculty' },
     { href: 'facilities.html', th: 'ห้องปฏิบัติการ', en: 'Labs' },
-    { href: 'student-life.html', th: 'ข่าวสาร & กิจกรรม', en: 'News & Activities' },
+    { href: 'student-life.html', th: 'ข่าว & กิจกรรม', en: 'News' },
+    { href: 'coe-exam.html', th: 'ติวสอบ กว.', en: 'COE Exam' },
     { href: 'contact.html', th: 'ติดต่อเรา', en: 'Contact' }
   ];
 
@@ -188,6 +189,7 @@
                 <li><a href="faculty.html">${lang === 'en' ? 'Faculty & Researchers (11)' : 'ทำเนียบคณาจารย์และงานวิจัย (11 ท่าน)'}</a></li>
                 <li><a href="facilities.html">${lang === 'en' ? 'Industrial Laboratories (6)' : 'ห้องปฏิบัติการวิศวกรรม (6 ห้อง)'}</a></li>
                 <li><a href="student-life.html">${lang === 'en' ? 'News, Achievements & Activities' : 'ข่าวสาร ผลงาน และกิจกรรมสาขา'}</a></li>
+                <li><a href="coe-exam.html">${lang === 'en' ? 'COE License Mock Exam Simulator' : 'ระบบฝึกทำข้อสอบจำลองใบ กว. (ฟรี)'}</a></li>
               </ul>
             </div>
 
