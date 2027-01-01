@@ -90,18 +90,24 @@
 
       <header class="site-header">
         <div class="container navbar">
-          <a href="index.html" class="brand">
-            <div class="brand-crest">
-              <img src="assets/images/brand/ie-icon.png" alt="ตราสาขาวิชาวิศวกรรมอุตสาหการ มหาวิทยาลัยกาฬสินธุ์" />
-            </div>
-            <div class="brand-text">
-              <span class="brand-kicker">IE • KSU ENGINEERING</span>
-              <span class="brand-title">${lang === 'en' ? 'Industrial Engineering' : 'สาขาวิชาวิศวกรรมอุตสาหการ'}</span>
-              <span class="brand-subtitle">${lang === 'en' ? 'Kalasin University' : 'คณะวิศวกรรมศาสตร์ ม.กาฬสินธุ์'}</span>
-            </div>
-          </a>
+          <div class="navbar-left">
+            <button type="button" class="menu-toggle" id="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false">
+              <svg class="icon-open" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+              <svg class="icon-close" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" style="display:none;"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+            <a href="index.html" class="brand">
+              <div class="brand-crest">
+                <img src="assets/images/brand/ie-icon.png" alt="ตราสาขาวิชาวิศวกรรมอุตสาหการ มหาวิทยาลัยกาฬสินธุ์" />
+              </div>
+              <div class="brand-text">
+                <span class="brand-kicker">IE • KSU ENGINEERING</span>
+                <span class="brand-title">${lang === 'en' ? 'Industrial Engineering' : 'สาขาวิชาวิศวกรรมอุตสาหการ'}</span>
+                <span class="brand-subtitle">${lang === 'en' ? 'Kalasin University' : 'คณะวิศวกรรมศาสตร์ ม.กาฬสินธุ์'}</span>
+              </div>
+            </a>
+          </div>
 
-          <nav aria-label="Main Navigation">
+          <nav class="navbar-center" aria-label="Main Navigation">
             <ul class="nav-menu" id="main-nav-menu">
               ${NAV_ITEMS.map((item) => `
                 <li>
@@ -114,13 +120,10 @@
           </nav>
 
           <div class="nav-actions">
-            <a href="${DATA.org.admissionUrl}" target="_blank" rel="noopener" class="btn btn-crimson btn-sm">
-              ${lang === 'en' ? 'Apply Now' : 'สมัครเรียน'}
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            <a href="${DATA.org.admissionUrl}" target="_blank" rel="noopener" class="btn btn-crimson btn-sm nav-apply-btn">
+              <span>${lang === 'en' ? 'Apply' : 'สมัครเรียน'}</span>
+              <svg class="nav-apply-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
-            <button type="button" class="menu-toggle" id="mobile-menu-btn" aria-label="Toggle Menu">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-            </button>
           </div>
         </div>
       </header>
@@ -133,7 +136,16 @@
     const menuBtn = document.getElementById('mobile-menu-btn');
     const menu = document.getElementById('main-nav-menu');
     if (menuBtn && menu) {
-      menuBtn.addEventListener('click', () => menu.classList.toggle('open'));
+      menuBtn.addEventListener('click', () => {
+        const isOpen = menu.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        const icOpen = menuBtn.querySelector('.icon-open');
+        const icClose = menuBtn.querySelector('.icon-close');
+        if (icOpen && icClose) {
+          icOpen.style.display = isOpen ? 'none' : 'block';
+          icClose.style.display = isOpen ? 'block' : 'none';
+        }
+      });
     }
   }
 
