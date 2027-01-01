@@ -233,7 +233,7 @@
                 <li><a href="faculty.html">${lang === 'en' ? 'Faculty & Researchers (11)' : 'ทำเนียบคณาจารย์และงานวิจัย (11 ท่าน)'}</a></li>
                 <li><a href="facilities.html">${lang === 'en' ? 'Industrial Laboratories (6)' : 'ห้องปฏิบัติการวิศวกรรม (6 ห้อง)'}</a></li>
                 <li><a href="student-life.html">${lang === 'en' ? 'News, Achievements & Activities' : 'ข่าวสาร ผลงาน และกิจกรรมสาขา'}</a></li>
-                <li><a href="coe-exam.html">${lang === 'en' ? 'COE License Mock Exam Simulator' : 'ระบบฝึกทำข้อสอบจำลองใบ กว. (ฟรี)'}</a></li>
+                <li><a href="coe-exam.html">${lang === 'en' ? 'COE License Mock Exam Simulator' : 'ระบบฝึกทำข้อสอบจำลองใบ กว.'}</a></li>
                 <li><a href="downloads.html">${lang === 'en' ? 'Student Online Portals & Document Center' : 'ระบบบริการออนไลน์ & ดาวน์โหลดเอกสารนักศึกษา'}</a></li>
               </ul>
             </div>
@@ -499,7 +499,7 @@
   if (!window.IE_AUTH && !document.getElementById('ie-supabase-client-js')) {
     const sc = document.createElement('script');
     sc.id = 'ie-supabase-client-js';
-    sc.src = 'assets/js/supabase-client.js?v=7';
+    sc.src = 'assets/js/supabase-client.js?v=10';
     sc.async = true;
     sc.onload = () => syncCloudPortalNews();
     document.head.appendChild(sc);

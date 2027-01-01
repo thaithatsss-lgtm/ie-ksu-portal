@@ -182,7 +182,7 @@
           <div class="modal-body">
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--bg-subtle);padding:5px;border-radius:12px;margin-bottom:20px;">
               <button type="button" class="coe-tab-btn ${mode === 'register' ? 'active' : ''}" data-auth-tab="register" style="border-radius:9px;padding:9px;">
-                ✨ สมัครสมาชิกใหม่ (ฟรี)
+                ✨ ลงทะเบียนสมาชิกใหม่
               </button>
               <button type="button" class="coe-tab-btn ${mode === 'login' ? 'active' : ''}" data-auth-tab="login" style="border-radius:9px;padding:9px;">
                 🔑 เข้าสู่ระบบ
