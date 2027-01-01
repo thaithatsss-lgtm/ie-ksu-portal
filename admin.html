@@ -69,6 +69,184 @@
           .replace(/"/g, '&quot;');
       }
 
+      function formatThaiDateTime(iso) {
+        if (!iso) return '-';
+        try {
+          return new Date(iso).toLocaleDateString('th-TH', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch (e) {
+          return String(iso);
+        }
+      }
+
+      function getMemberRecord(userId) {
+        if (!userId) return null;
+        return dbMembers.find((m) => m.id === userId) || null;
+      }
+
+      function isEmailInAdmins(email) {
+        if (!email) return false;
+        const low = String(email).toLowerCase();
+        return dbAdmins.some((a) => String(a.email || '').toLowerCase() === low);
+      }
+
+      function getSubmitterSummary(userId, submitterRole) {
+        const m = getMemberRecord(userId);
+        if (!m) {
+          if (!userId) {
+            return {
+              found: false,
+              name: 'ระบบตั้งต้นสาขา (System)',
+              email: '-',
+              phone: '',
+              badge: 'ข้อมูลตั้งต้นสาขา',
+              isAdm: true
+            };
+          }
+          return {
+            found: false,
+            name: 'สมาชิก ID: ' + String(userId).slice(0, 8),
+            email: '-',
+            phone: '',
+            badge: submitterRole || 'สมาชิก',
+            isAdm: submitterRole === 'admin'
+          };
+        }
+        const adm = isEmailInAdmins(m.email) || submitterRole === 'admin';
+        let badge = window.IE_AUTH.memberTypeLabel(m.member_type);
+        if (m.member_type === 'student' && m.student_id) {
+          badge = `นศ. รหัส ${m.student_id}`;
+        } else if (m.member_type === 'alumni' && m.grad_cohort) {
+          badge = `ศิษย์เก่า (${m.grad_cohort})`;
+        }
+        if (adm) badge = 'อาจารย์ Admin';
+        return {
+          found: true,
+          userId: m.id,
+          name: m.full_name || m.email,
+          email: m.email || '-',
+          phone: m.phone || '',
+          badge: badge,
+          isAdm: adm,
+          raw: m
+        };
+      }
+
+      function renderSubmitterBadgeHtml(userId, submitterRole, createdAt, approvedBy) {
+        const s = getSubmitterSummary(userId, submitterRole);
+        const dt = formatThaiDateTime(createdAt);
+        const approver = approvedBy ? getSubmitterSummary(approvedBy, 'admin') : null;
+
+        return `
+          <div style="font-size:0.81rem;line-height:1.48;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="color:var(--ink-950);">${s.isAdm ? '⚙️' : '👤'} ${esc(s.name)}</strong>
+              <span class="doc-filetype-pill" style="font-size:0.68rem;padding:1px 7px;">${esc(s.badge)}</span>
+            </div>
+            ${s.email && s.email !== '-' ? `<div style="color:var(--ink-600);">✉️ ${esc(s.email)}${s.phone ? ` • 📞 ${esc(s.phone)}` : ''}</div>` : ''}
+            <div style="color:var(--ink-400);font-size:0.76rem;">🕒 บันทึกเมื่อ ${esc(dt)}</div>
+            ${approver && approver.found ? `<div style="color:var(--emerald-700);font-size:0.75rem;">✓ อนุมัติโดย ${esc(approver.name)}</div>` : ''}
+            ${s.found ? `
+              <button type="button" class="btn btn-outline btn-sm" data-inspect-uid="${esc(s.userId)}"
+                      style="margin-top:5px;padding:2px 9px;font-size:0.73rem;border-radius:8px;">
+                🔍 ตรวจสอบโปรไฟล์ผู้ส่ง
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      window.openMemberAuditModal = function (userId) {
+        const m = getMemberRecord(userId);
+        if (!m) return;
+        let modal = document.getElementById('adm-member-audit-modal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'adm-member-audit-modal';
+          modal.className = 'modal-backdrop';
+          document.body.appendChild(modal);
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('open');
+          });
+        }
+
+        const userAlumni = dbAlumni.filter((a) => a.user_id === userId);
+        const userCoop = dbCoop.filter((c) => c.user_id === userId);
+        const userAttempts = dbAttempts.filter((at) => at.user_id === userId);
+        const adm = isEmailInAdmins(m.email);
+
+        modal.innerHTML = `
+          <div class="modal-dialog modal-lg" style="max-width:660px;" role="dialog" aria-modal="true">
+            <div class="modal-header">
+              <div>
+                <span class="tag ${adm ? 'tag-emerald' : 'tag-gold'}" style="margin-bottom:5px;display:inline-block;">
+                  ${adm ? '⚙️ บัญชีผู้ดูแลระบบ (Admin)' : '👤 ตรวจสอบข้อมูลบัญชีสมาชิกผู้ป้อนข้อมูล'}
+                </span>
+                <h3 style="margin:0;font-size:1.26rem;">${esc(m.full_name)}</h3>
+                <div style="font-size:0.85rem;color:var(--ink-500);margin-top:2px;">
+                  ประเภทสมาชิก: <strong>${esc(window.IE_AUTH.memberTypeLabel(m.member_type))}</strong> • สมัครเมื่อ ${esc(formatThaiDateTime(m.created_at))}
+                </div>
+              </div>
+              <button type="button" class="modal-close" onclick="document.getElementById('adm-member-audit-modal').classList.remove('open')">✕</button>
+            </div>
+            <div class="modal-body">
+              <div style="background:var(--bg-canvas);border:1px solid var(--border-light);border-radius:14px;padding:16px 18px;font-size:0.9rem;margin-bottom:18px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+                <div><strong>อีเมลบัญชี:</strong> ${esc(m.email)}</div>
+                <div><strong>เบอร์โทรศัพท์:</strong> ${esc(m.phone || 'ไม่ได้ระบุ')}</div>
+                ${m.student_id ? `<div><strong>รหัสนักศึกษา:</strong> ${esc(m.student_id)}</div>` : ''}
+                ${m.year_level ? `<div><strong>ชั้นปี / หลักสูตร:</strong> ${esc(m.year_level)} (${esc(m.program_track || '-')})</div>` : ''}
+                ${m.grad_cohort ? `<div><strong>รุ่น/ปีที่จบ:</strong> ${esc(m.grad_cohort)}</div>` : ''}
+                ${m.company ? `<div><strong>บริษัทที่ระบุตอนสมัคร:</strong> ${esc(m.company)} ${m.job_title ? `(${esc(m.job_title)})` : ''}</div>` : ''}
+                ${m.school_or_org ? `<div><strong>โรงเรียน/หน่วยงาน:</strong> ${esc(m.school_or_org)}</div>` : ''}
+                ${m.province ? `<div><strong>จังหวัด:</strong> ${esc(m.province)}</div>` : ''}
+                <div style="grid-column:1 / -1;font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-400);">User UUID: ${esc(m.id)}</div>
+              </div>
+
+              <h4 style="font-size:0.98rem;margin:0 0 10px;">📋 ประวัติการป้อนข้อมูลและทำกิจกรรมทั้งหมดของสมาชิกคนนี้</h4>
+              <div style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;">
+                ${userAlumni.map((a) => `
+                  <div style="padding:10px 14px;border-radius:10px;border:1px solid var(--border-light);background:#fff;font-size:0.86rem;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <div>
+                      <strong>🏆 [ทำเนียบศิษย์เก่า]</strong> ${esc(a.full_name)} — ${esc(a.job_title)} @ ${esc(a.company_name)}
+                      <div style="font-size:0.76rem;color:var(--ink-400);">ส่งเมื่อ ${esc(formatThaiDateTime(a.created_at))}</div>
+                    </div>
+                    <span class="tag">${esc(a.approval_status)}</span>
+                  </div>
+                `).join('')}
+                ${userCoop.map((c) => `
+                  <div style="padding:10px 14px;border-radius:10px;border:1px solid var(--border-light);background:#fff;font-size:0.86rem;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <div>
+                      <strong>🏭 [สหกิจ/โครงงาน]</strong> ${esc(c.project_title_th)} (${esc(c.company_name)})
+                      <div style="font-size:0.76rem;color:var(--ink-400);">ส่งเมื่อ ${esc(formatThaiDateTime(c.created_at))}</div>
+                    </div>
+                    <span class="tag">${esc(c.approval_status)}</span>
+                  </div>
+                `).join('')}
+                <div style="padding:10px 14px;border-radius:10px;border:1px solid var(--border-light);background:var(--bg-subtle);font-size:0.85rem;">
+                  📝 <strong>ประวัติฝึกทำข้อสอบจำลองใบ กว.:</strong> เข้าสอบทั้งหมด ${userAttempts.length} ครั้ง
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        modal.classList.add('open');
+      };
+
+      function bindMemberInspectButtons(container) {
+        if (!container) return;
+        container.querySelectorAll('[data-inspect-uid]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            window.openMemberAuditModal(btn.getAttribute('data-inspect-uid'));
+          });
+        });
+      }
+
       function renderAuthGate(authMode) {
         const mode = authMode || 'login';
         const root = document.getElementById('admin-root-mount');
@@ -551,7 +729,8 @@
                         <button type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.76rem;color:#dc2626;" data-del-q="${q.id}">ลบข้อนี้</button>
                       </div>
                       <div style="font-weight:600;font-size:0.92rem;margin-bottom:4px;">${esc(q.question)}</div>
-                      <div style="font-size:0.82rem;color:var(--emerald-700);">เฉลย: (${['ก','ข','ค','ง'][q.answer_index]}) ${esc((q.choices || [])[q.answer_index] || '')}</div>
+                      <div style="font-size:0.82rem;color:var(--emerald-700);margin-bottom:6px;">เฉลย: (${['ก','ข','ค','ง'][q.answer_index]}) ${esc((q.choices || [])[q.answer_index] || '')}</div>
+                      ${renderSubmitterBadgeHtml(q.created_by, 'admin', q.created_at, null)}
                     </div>
                   `).join('')}
                 </div>
@@ -607,6 +786,7 @@
             renderDashboard();
           });
         });
+        bindMemberInspectButtons(body);
       }
 
       function renderNewsTab() {
@@ -670,7 +850,8 @@
                       <img src="${esc((n.images && n.images[0]) || 'assets/images/brand/hero.jpg')}" alt="" style="width:72px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
                       <div style="flex:1;min-width:0;">
                         <div style="font-size:0.78rem;color:var(--crimson-700);font-weight:600;">${esc(n.date_label)}</div>
-                        <div style="font-weight:700;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(n.title_th)}</div>
+                        <div style="font-weight:700;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;">${esc(n.title_th)}</div>
+                        ${renderSubmitterBadgeHtml(n.created_by, 'admin', n.created_at, null)}
                       </div>
                       <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;padding:5px 10px;font-size:0.76rem;" data-del-news="${n.id}">ลบ</button>
                     </div>
@@ -747,6 +928,7 @@
             renderDashboard();
           });
         });
+        bindMemberInspectButtons(body);
       }
 
       function renderDocsTab() {
@@ -821,7 +1003,8 @@
                       <div style="min-width:0;flex:1;">
                         <span class="tag" style="margin-bottom:4px;display:inline-block;">${esc(d.doc_code || 'IE-DOC')} • ${esc(d.file_type || 'PDF')}</span>
                         <div style="font-weight:700;font-size:0.93rem;">${esc(d.title_th)}</div>
-                        <a href="${esc(d.file_url)}" target="_blank" rel="noopener" style="font-size:0.8rem;color:var(--crimson-700);">เปิดไฟล์ทดสอบ ↗</a>
+                        <a href="${esc(d.file_url)}" target="_blank" rel="noopener" style="font-size:0.8rem;color:var(--crimson-700);display:inline-block;margin-bottom:5px;">เปิดไฟล์ทดสอบ ↗</a>
+                        ${renderSubmitterBadgeHtml(d.created_by, 'admin', d.created_at, null)}
                       </div>
                       <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;padding:4px 10px;font-size:0.76rem;" data-del-doc="${d.id}">ลบ</button>
                     </div>
@@ -904,6 +1087,7 @@
             renderDashboard();
           });
         });
+        bindMemberInspectButtons(body);
       }
 
       function downloadCsvBlob(filename, headers, rowArrays) {
@@ -992,14 +1176,18 @@
             ` : `
               <div style="display:flex;flex-direction:column;gap:12px;">
                 ${pendingAlumni.map((a) => `
-                  <div style="padding:14px 18px;background:#fff;border:1px solid var(--border-medium);border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-                    <div style="flex:1;min-width:240px;">
+                  <div style="padding:16px 18px;background:#fff;border:1px solid var(--border-medium);border-radius:12px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;">
+                    <div style="flex:1;min-width:260px;">
                       <span class="tag tag-gold" style="margin-bottom:4px;display:inline-block;">🏆 ทำเนียบศิษย์เก่า</span>
                       <div style="font-weight:700;font-size:1rem;">${esc(a.full_name)} (${esc(a.grad_cohort)} • ${esc(a.program_track)})</div>
                       <div style="font-size:0.88rem;color:var(--crimson-700);font-weight:600;">${esc(a.job_title)} @ ${esc(a.company_name)} (${esc(a.province)})</div>
                       ${a.advice_quote ? `<div style="font-size:0.83rem;color:var(--ink-600);margin-top:4px;">ฝากถึงรุ่นน้อง: “${esc(a.advice_quote)}”</div>` : ''}
+                      <div style="margin-top:10px;padding:9px 12px;background:var(--bg-canvas);border-radius:10px;border:1px solid var(--border-light);">
+                        <div style="font-size:0.74rem;font-weight:700;color:var(--ink-500);margin-bottom:2px;">ข้อมูลบัญชีสมาชิกผู้ป้อนข้อมูล:</div>
+                        ${renderSubmitterBadgeHtml(a.user_id, a.submitter_role, a.created_at, a.approved_by)}
+                      </div>
                     </div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-self:center;">
                       <button type="button" class="btn btn-crimson btn-sm" data-app-alumni="${a.id}" data-st="approved">✓ อนุมัติขึ้นเว็บ</button>
                       <button type="button" class="btn btn-outline btn-sm" data-app-alumni="${a.id}" data-st="rejected">✕ ปฏิเสธ</button>
                       <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" data-del-alumni="${a.id}">ลบ</button>
@@ -1008,15 +1196,19 @@
                 `).join('')}
 
                 ${pendingCoop.map((c) => `
-                  <div style="padding:14px 18px;background:#fff;border:1px solid var(--border-medium);border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-                    <div style="flex:1;min-width:240px;">
+                  <div style="padding:16px 18px;background:#fff;border:1px solid var(--border-medium);border-radius:12px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;">
+                    <div style="flex:1;min-width:260px;">
                       <span class="tag tag-gold" style="margin-bottom:4px;display:inline-block;">🏭 สหกิจศึกษา & โปรเจกต์ (${esc(c.academic_year)})</span>
                       <div style="font-weight:700;font-size:1rem;">${esc(c.project_title_th)}</div>
                       <div style="font-size:0.88rem;color:var(--crimson-700);font-weight:600;">สถานประกอบการ: ${esc(c.company_name)} (${esc(c.province)})</div>
                       <div style="font-size:0.84rem;color:var(--ink-600);">ผู้จัดทำ: ${esc(c.student_names)} • อาจารย์นิเทศ: ${esc(c.advisor_name)}</div>
                       ${c.key_result_metric ? `<div style="font-size:0.83rem;color:var(--emerald-700);font-weight:600;margin-top:2px;">📈 ผลลัพธ์: ${esc(c.key_result_metric)}</div>` : ''}
+                      <div style="margin-top:10px;padding:9px 12px;background:var(--bg-canvas);border-radius:10px;border:1px solid var(--border-light);">
+                        <div style="font-size:0.74rem;font-weight:700;color:var(--ink-500);margin-bottom:2px;">ข้อมูลบัญชีสมาชิกผู้ป้อนข้อมูล:</div>
+                        ${renderSubmitterBadgeHtml(c.user_id, c.submitter_role, c.created_at, c.approved_by)}
+                      </div>
                     </div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-self:center;">
                       <button type="button" class="btn btn-crimson btn-sm" data-app-coop="${c.id}" data-st="approved">✓ อนุมัติขึ้นเว็บ</button>
                       <button type="button" class="btn btn-outline btn-sm" data-app-coop="${c.id}" data-st="rejected">✕ ปฏิเสธ</button>
                       <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" data-del-coop="${c.id}">ลบ</button>
@@ -1051,6 +1243,7 @@
                     <th>ชื่อ - นามสกุล / รุ่น</th>
                     <th>ตำแหน่ง / บริษัท / จังหวัด</th>
                     <th>ใบ กว. / รับสหกิจ</th>
+                    <th>สมาชิกผู้ป้อนข้อมูล</th>
                     <th>สถานะ</th>
                     <th>จัดการ</th>
                   </tr>
@@ -1070,6 +1263,7 @@
                         ${esc(a.coe_license_status)}<br/>
                         <span style="color:var(--ink-500);">${a.open_for_coop ? '🏭 รับสหกิจ' : ''} ${a.willing_to_mentor ? '🤝 แนะแนว' : ''}</span>
                       </td>
+                      <td>${renderSubmitterBadgeHtml(a.user_id, a.submitter_role, a.created_at, a.approved_by)}</td>
                       <td>${statusBadge(a.approval_status)}</td>
                       <td style="white-space:nowrap;">
                         ${a.approval_status !== 'approved'
@@ -1108,6 +1302,7 @@
                     <th>ปี / หัวข้อโครงงาน</th>
                     <th>สถานประกอบการ / จังหวัด</th>
                     <th>ผู้จัดทำ / อาจารย์นิเทศ</th>
+                    <th>สมาชิกผู้ป้อนข้อมูล</th>
                     <th>สถานะ</th>
                     <th>จัดการ</th>
                   </tr>
@@ -1128,6 +1323,7 @@
                         ${esc(c.student_names)}<br/>
                         <span style="color:var(--ink-500);">อ.นิเทศ: ${esc(c.advisor_name)}</span>
                       </td>
+                      <td>${renderSubmitterBadgeHtml(c.user_id, c.submitter_role, c.created_at, c.approved_by)}</td>
                       <td>${statusBadge(c.approval_status)}</td>
                       <td style="white-space:nowrap;">
                         ${c.approval_status !== 'approved'
@@ -1298,30 +1494,40 @@
         document.getElementById('btn-export-alumni-csv').addEventListener('click', () => {
           downloadCsvBlob(
             `IE-KSU-Alumni-${new Date().toISOString().slice(0, 10)}.csv`,
-            ['สถานะ', 'ชื่อ-นามสกุล', 'รุ่น/ปีที่จบ', 'หลักสูตร', 'บริษัท', 'กลุ่มอุตสาหกรรม', 'ตำแหน่ง', 'สายงาน IE', 'จังหวัด', 'สถานะใบ กว.', 'ทักษะ', 'รับสหกิจ', 'ยินดีแนะแนว', 'ช่องทางติดต่อสาธารณะ'],
-            dbAlumni.map((a) => [
-              a.approval_status, a.full_name, a.grad_cohort, a.program_track,
-              a.company_name, a.industry_sector, a.job_title, a.ie_field,
-              a.province, a.coe_license_status, a.skills_certifications || '',
-              a.open_for_coop ? 'ใช่' : 'ไม่ใช่', a.willing_to_mentor ? 'ใช่' : 'ไม่ใช่',
-              a.public_contact || ''
-            ])
+            ['สถานะ', 'ชื่อ-นามสกุล', 'รุ่น/ปีที่จบ', 'หลักสูตร', 'บริษัท', 'กลุ่มอุตสาหกรรม', 'ตำแหน่ง', 'สายงาน IE', 'จังหวัด', 'สถานะใบ กว.', 'ทักษะ', 'รับสหกิจ', 'ยินดีแนะแนว', 'ช่องทางติดต่อสาธารณะ', 'ผู้ป้อนข้อมูล (ชื่อบัญชี)', 'อีเมลผู้ป้อนข้อมูล', 'ประเภทผู้ป้อนข้อมูล', 'วัน-เวลาที่ป้อนข้อมูล'],
+            dbAlumni.map((a) => {
+              const s = getSubmitterSummary(a.user_id, a.submitter_role);
+              return [
+                a.approval_status, a.full_name, a.grad_cohort, a.program_track,
+                a.company_name, a.industry_sector, a.job_title, a.ie_field,
+                a.province, a.coe_license_status, a.skills_certifications || '',
+                a.open_for_coop ? 'ใช่' : 'ไม่ใช่', a.willing_to_mentor ? 'ใช่' : 'ไม่ใช่',
+                a.public_contact || '',
+                s.name, s.email, s.badge, formatThaiDateTime(a.created_at)
+              ];
+            })
           );
         });
 
         document.getElementById('btn-export-coop-csv').addEventListener('click', () => {
           downloadCsvBlob(
             `IE-KSU-Coop-Projects-${new Date().toISOString().slice(0, 10)}.csv`,
-            ['สถานะ', 'ปีการศึกษา', 'ประเภท', 'บริษัท/สถานประกอบการ', 'จังหวัด', 'นิคมฯ', 'แผนก', 'เบี้ยเลี้ยง', 'ที่พัก/รถรับส่ง', 'หัวข้อโครงงาน', 'นักศึกษาผู้จัดทำ', 'อาจารย์นิเทศ', 'หมวดหมู่ IE', 'เครื่องมือที่ใช้', 'ผลลัพธ์เด่น'],
-            dbCoop.map((c) => [
-              c.approval_status, c.academic_year, c.placement_type, c.company_name,
-              c.province, c.industrial_estate || '', c.department_placed || '',
-              c.allowance_info || '', c.accommodation_info || '',
-              c.project_title_th, c.student_names, c.advisor_name,
-              c.ie_topic_category, c.ie_tools_used || '', c.key_result_metric || ''
-            ])
+            ['สถานะ', 'ปีการศึกษา', 'ประเภท', 'บริษัท/สถานประกอบการ', 'จังหวัด', 'นิคมฯ', 'แผนก', 'เบี้ยเลี้ยง', 'ที่พัก/รถรับส่ง', 'หัวข้อโครงงาน', 'นักศึกษาผู้จัดทำ', 'อาจารย์นิเทศ', 'หมวดหมู่ IE', 'เครื่องมือที่ใช้', 'ผลลัพธ์เด่น', 'ผู้ป้อนข้อมูล (ชื่อบัญชี)', 'อีเมลผู้ป้อนข้อมูล', 'ประเภทผู้ป้อนข้อมูล', 'วัน-เวลาที่ป้อนข้อมูล'],
+            dbCoop.map((c) => {
+              const s = getSubmitterSummary(c.user_id, c.submitter_role);
+              return [
+                c.approval_status, c.academic_year, c.placement_type, c.company_name,
+                c.province, c.industrial_estate || '', c.department_placed || '',
+                c.allowance_info || '', c.accommodation_info || '',
+                c.project_title_th, c.student_names, c.advisor_name,
+                c.ie_topic_category, c.ie_tools_used || '', c.key_result_metric || '',
+                s.name, s.email, s.badge, formatThaiDateTime(c.created_at)
+              ];
+            })
           );
         });
+
+        bindMemberInspectButtons(body);
       }
 
       function renderAdminsTab() {
