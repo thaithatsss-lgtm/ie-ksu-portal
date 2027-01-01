@@ -356,10 +356,10 @@ img {
 
 .nav-link {
   font-family: var(--font-heading);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 500;
   color: var(--ink-600);
-  padding: 7px 10px;
+  padding: 7px 9px;
   border-radius: 999px;
   position: relative;
   white-space: nowrap;
@@ -2508,6 +2508,50 @@ img {
   transition: width 0.4s ease;
 }
 
+@media (max-width: 1220px) {
+  .navbar-left {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .navbar-center {
+    position: static;
+    width: 0;
+    flex: 0 0 0;
+  }
+  .nav-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 14px;
+    right: 14px;
+    background: var(--bg-white);
+    border-radius: var(--radius-lg);
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+    gap: 4px;
+    border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-lg);
+    z-index: 1050;
+  }
+  .nav-menu.open {
+    display: flex;
+  }
+  .nav-menu .nav-link {
+    display: block;
+    font-size: 0.96rem;
+    padding: 11px 16px;
+    border-radius: 12px;
+  }
+  .nav-menu .nav-link.active {
+    background: var(--crimson-50);
+    color: var(--crimson-800);
+  }
+  .menu-toggle {
+    display: inline-flex;
+  }
+}
+
 @media (max-width: 980px) {
   .exam-workspace,
   .mode-selector {
@@ -2515,5 +2559,131 @@ img {
   }
   .exam-sidebar {
     position: static;
+  }
+}
+
+/* ========================
+   STUDENT DOCUMENT DOWNLOAD CENTER
+======================== */
+.doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.doc-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.doc-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(143, 24, 44, 0.3);
+}
+
+.doc-card.doc-card-popular {
+  border-left: 4px solid var(--crimson-700);
+}
+
+.doc-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.doc-code-badge {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--obsidian-950);
+  color: var(--amber-400);
+  padding: 4px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+.doc-code-badge.is-dept {
+  background: var(--crimson-700);
+  color: #fff;
+}
+
+.doc-filetype-pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--bg-subtle);
+  color: var(--ink-700);
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-light);
+}
+
+.doc-popular-badge {
+  font-family: var(--font-heading);
+  font-size: 0.73rem;
+  font-weight: 700;
+  background: var(--crimson-50);
+  color: var(--crimson-800);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.doc-cat-label {
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-500);
+}
+
+.doc-card-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink-950);
+  line-height: 1.42;
+  margin: 0 0 4px;
+}
+
+.doc-card-sub {
+  font-family: var(--font-en);
+  font-size: 0.8rem;
+  color: var(--ink-500);
+  margin-bottom: 10px;
+}
+
+.doc-card-desc {
+  font-size: 0.89rem;
+  color: var(--ink-600);
+  line-height: 1.62;
+  margin: 0 0 18px;
+  flex: 1;
+}
+
+.doc-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-light);
+  margin-top: auto;
+}
+
+.doc-btn-main {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 860px) {
+  .doc-grid {
+    grid-template-columns: 1fr;
   }
 }
