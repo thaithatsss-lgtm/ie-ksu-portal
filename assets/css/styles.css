@@ -356,10 +356,10 @@ img {
 
 .nav-link {
   font-family: var(--font-heading);
-  font-size: 0.82rem;
+  font-size: 0.79rem;
   font-weight: 500;
   color: var(--ink-600);
-  padding: 7px 9px;
+  padding: 6px 8px;
   border-radius: 999px;
   position: relative;
   white-space: nowrap;
@@ -2508,7 +2508,7 @@ img {
   transition: width 0.4s ease;
 }
 
-@media (max-width: 1220px) {
+@media (max-width: 1265px) {
   .navbar-left {
     flex: 1 1 auto;
     min-width: 0;
@@ -2815,4 +2815,150 @@ img {
 
 .sys-link-card:hover .sys-card-cta {
   color: var(--crimson-900);
+}
+
+/* ========================
+   ALUMNI DIRECTORY & CO-OP PROJECT ARCHIVE
+======================== */
+.ac-alumni-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.ac-alumni-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.ac-alumni-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(143, 24, 44, 0.28);
+}
+
+.ac-alumni-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.ac-alumni-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 2px solid var(--crimson-50);
+  flex-shrink: 0;
+  background: var(--bg-subtle);
+}
+
+.ac-alumni-avatar-fallback {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--obsidian-950) 0%, var(--crimson-800) 100%);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ac-company-box {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 11px 14px;
+  margin-bottom: 12px;
+}
+
+.ac-quote {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--crimson-700);
+  background: var(--crimson-50);
+  border-radius: 0 10px 10px 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--ink-700);
+  font-style: italic;
+}
+
+.ac-coop-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.ac-coop-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(143, 24, 44, 0.3);
+}
+
+.ac-coop-thumb {
+  position: relative;
+  height: 215px;
+  overflow: hidden;
+  background: var(--obsidian-950);
+}
+
+.ac-coop-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  transition: transform 0.5s ease;
+}
+
+.ac-coop-card:hover .ac-coop-thumb img {
+  transform: scale(1.04);
+}
+
+.ac-coop-body {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.ac-metric-highlight {
+  background: var(--emerald-50);
+  border: 1px solid rgba(5, 150, 105, 0.24);
+  color: var(--emerald-700);
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 1080px) {
+  .ac-alumni-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .ac-alumni-grid {
+    grid-template-columns: 1fr;
+  }
 }
