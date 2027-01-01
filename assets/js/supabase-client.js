@@ -144,7 +144,8 @@
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <a href="coe-exam.html" class="btn btn-crimson btn-sm">ไปหน้าติวสอบ กว.</a>
+                <a href="alumni-coop.html" class="btn btn-crimson btn-sm">ศิษย์เก่า & สหกิจ</a>
+                <a href="coe-exam.html" class="btn btn-outline btn-sm">ไปหน้าติวสอบ กว.</a>
                 ${currentIsAdmin ? `<a href="admin.html" class="btn btn-primary btn-sm">⚙️ จัดการหลังบ้าน (Admin)</a>` : ''}
               </div>
               <button type="button" class="btn btn-outline btn-sm" id="ie-logout-btn">ออกจากระบบ</button>
