@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบฝึกทำข้อสอบใบ กว. วิศวกรรมอุตสาหการ | IE KSU มหาวิทยาลัยกาฬสินธุ์</title>
+  <meta name="description" content="ระบบฝึกทำข้อสอบจำลองเพื่อขอรับใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม (ระดับภาคีวิศวกร) สาขาวิศวกรรมอุตสาหการ พร้อมสูตรคำนวณ เฉลยละเอียด และวิเคราะห์จุดแข็งรายวิชา โดย IE KSU" />
+  <link rel="icon" href="assets/images/brand/ie-icon.png" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=5" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html" data-th="หน้าหลัก" data-en="Home">หน้าหลัก</a>
+          <span>/</span>
+          <span data-th="ระบบฝึกทำข้อสอบใบ กว." data-en="COE License Mock Exam">ระบบฝึกทำข้อสอบใบ กว.</span>
+        </div>
+        <h1 data-th="ระบบฝึกทำข้อสอบจำลองใบอนุญาต กว. (วิศวกรรมอุตสาหการ)"
+            data-en="COE Associate Engineer License Mock Exam Simulator (IE)">
+          ระบบฝึกทำข้อสอบจำลองใบอนุญาต กว. (วิศวกรรมอุตสาหการ)
+        </h1>
+        <p data-th="เตรียมความพร้อมสู่วิศวกรวิชาชีพสำหรับนักศึกษาและศิษย์เก่า IE-KSU ครอบคลุมทั้งหมวดพื้นฐานวิศวกรรมและหมวดวิชาเฉพาะวิศวกรรมอุตสาหการ (เกณฑ์ผ่านสภาวิศวกร ≥ 60%) พร้อมสูตรคำนวณ เฉลยละเอียดทุกข้อ และระบบวิเคราะห์ความแม่นยำรายวิชา"
+           data-en="Interactive exam simulator aligned with the Council of Engineers Thailand syllabus (60% passing standard), featuring instant formula explanations, timed mock tests, and subject mastery analytics.">
+          เตรียมความพร้อมสู่วิศวกรวิชาชีพสำหรับนักศึกษาและศิษย์เก่า IE-KSU ครอบคลุมทั้งหมวดพื้นฐานวิศวกรรมและหมวดวิชาเฉพาะวิศวกรรมอุตสาหการ (เกณฑ์ผ่านสภาวิศวกร ≥ 60%) พร้อมสูตรคำนวณ เฉลยละเอียดทุกข้อ และระบบวิเคราะห์ความแม่นยำรายวิชา
+        </p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:48px;">
+      <div class="container">
+        <!-- แท็บเมนูหลักของระบบติวสอบ กว. -->
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+          <div class="coe-tabs" role="tablist">
+            <button type="button" class="coe-tab-btn active" data-coetab="simulator"
+                    data-th="📝 เริ่มฝึกทำข้อสอบ" data-en="📝 Exam Simulator">📝 เริ่มฝึกทำข้อสอบ</button>
+            <button type="button" class="coe-tab-btn" data-coetab="formulas"
+                    data-th="📐 สรุปสูตรสำคัญสอบ กว." data-en="📐 Key IE Formulas">📐 สรุปสูตรสำคัญสอบ กว.</button>
+            <button type="button" class="coe-tab-btn" data-coetab="stats"
+                    data-th="📊 สถิติ & วิเคราะห์จุดอ่อนของฉัน" data-en="📊 My Mastery & Stats">📊 สถิติ & วิเคราะห์จุดอ่อนของฉัน</button>
+          </div>
+
+          <a href="https://www.coe.or.th" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="margin-bottom:30px;"
+             data-th="เว็บไซต์สภาวิศวกร (coe.or.th) ↗" data-en="Council of Engineers (coe.or.th) ↗">เว็บไซต์สภาวิศวกร (coe.or.th) ↗</a>
+        </div>
+
+        <!-- VIEW 1: EXAM SIMULATOR -->
+        <div id="coe-view-simulator"></div>
+
+        <!-- VIEW 2: FORMULA SHEET -->
+        <div id="coe-view-formulas" style="display:none;"></div>
+
+        <!-- VIEW 3: PERSONAL ANALYTICS -->
+        <div id="coe-view-stats" style="display:none;"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script src="assets/js/site-data.js?v=5"></script>
+  <script src="assets/js/coe-questions.js?v=5"></script>
+  <script src="assets/js/app.js?v=5"></script>
+  <script>
+    (function () {
+      const SUBJECTS = window.IE_COE_SUBJECTS || [];
+      const QUESTIONS = window.IE_COE_QUESTIONS || [];
+      const FORMULAS = window.IE_COE_FORMULAS || [];
+      const STATS_KEY = 'ie_ksu_coe_stats_v1';
+      const LETTERS = ['ก', 'ข', 'ค', 'ง'];
+
+      let activeView = 'simulator';
+      let setupMode = 'practice'; // 'practice' | 'timed'
+      let selectedSubject = 'all';
+      let selectedCount = 20;
+
+      // Active quiz session state
+      let session = null;
+      let timerInterval = null;
+
+      function loadStats() {
+        try {
+          const raw = localStorage.getItem(STATS_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { attempts: 0, bestPct: 0, history: [], bySubject: {} };
+      }
+
+      function saveStats(st) {
+        try {
+          localStorage.setItem(STATS_KEY, JSON.stringify(st));
+        } catch (e) {}
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = a[i];
+          a[i] = a[j];
+          a[j] = tmp;
+        }
+        return a;
+      }
+
+      function getSubjectInfo(subId) {
+        return SUBJECTS.find((s) => s.id === subId) || { nameTh: subId, icon: '📘', code: 'IE' };
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(Math.max(0, sec) / 60);
+        const s = Math.max(0, sec) % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      // Start a new quiz session
+      window.startCoeSession = function (overrideSubject, overrideMode) {
+        stopTimer();
+        if (overrideSubject) selectedSubject = overrideSubject;
+        if (overrideMode) setupMode = overrideMode;
+
+        let pool = selectedSubject === 'all'
+          ? QUESTIONS.slice()
+          : QUESTIONS.filter((q) => q.subject === selectedSubject);
+
+        pool = shuffle(pool);
+        const limit = selectedSubject === 'all' ? Math.min(selectedCount, pool.length) : Math.min(selectedCount, pool.length);
+        const items = pool.slice(0, limit);
+
+        const durationSec = setupMode === 'timed' ? items.length * 90 : 0; // 1.5 min per question
+
+        session = {
+          mode: setupMode,
+          subject: selectedSubject,
+          items: items,
+          currentIndex: 0,
+          answers: {}, // idx -> choiceIdx
+          revealed: {}, // idx -> true (for practice mode)
+          flagged: {}, // idx -> bool
+          finished: false,
+          remainingSec: durationSec,
+          startedAt: Date.now()
+        };
+
+        if (setupMode === 'timed') {
+          timerInterval = setInterval(() => {
+            if (!session || session.finished) {
+              stopTimer();
+              return;
+            }
+            session.remainingSec -= 1;
+            const el = document.getElementById('coe-live-timer');
+            if (el) el.textContent = '⏱️ ' + formatTime(session.remainingSec);
+            if (session.remainingSec <= 0) {
+              stopTimer();
+              window.finishCoeSession();
+            }
+          }, 1000);
+        }
+
+        switchTab('simulator');
+      };
+
+      window.resetToSetup = function () {
+        stopTimer();
+        session = null;
+        renderSimulator();
+      };
+
+      window.selectChoice = function (qIdx, choiceIdx) {
+        if (!session || session.finished) return;
+        if (session.mode === 'practice' && session.revealed[qIdx]) return;
+
+        session.answers[qIdx] = choiceIdx;
+        if (session.mode === 'practice') {
+          session.revealed[qIdx] = true;
+          // Record per-question mastery immediately in practice mode too
+          const q = session.items[qIdx];
+          const st = loadStats();
+          if (!st.bySubject[q.subject]) st.bySubject[q.subject] = { correct: 0, total: 0 };
+          st.bySubject[q.subject].total += 1;
+          if (choiceIdx === q.answerIndex) st.bySubject[q.subject].correct += 1;
+          saveStats(st);
+        }
+        renderSimulator();
+      };
+
+      window.goQuestion = function (idx) {
+        if (!session) return;
+        session.currentIndex = Math.max(0, Math.min(session.items.length - 1, idx));
+        renderSimulator();
+      };
+
+      window.toggleFlag = function (idx) {
+        if (!session || session.finished) return;
+        session.flagged[idx] = !session.flagged[idx];
+        renderSimulator();
+      };
+
+      window.finishCoeSession = function () {
+        if (!session || session.finished) return;
+        stopTimer();
+        session.finished = true;
+
+        let correct = 0;
+        const st = loadStats();
+
+        session.items.forEach((q, i) => {
+          const ans = session.answers[i];
+          const isRight = ans === q.answerIndex;
+          if (isRight) correct += 1;
+
+          // Only record subject stats here if timed mode (practice mode recorded on click)
+          if (session.mode === 'timed') {
+            if (!st.bySubject[q.subject]) st.bySubject[q.subject] = { correct: 0, total: 0 };
+            st.bySubject[q.subject].total += 1;
+            if (isRight) st.bySubject[q.subject].correct += 1;
+          }
+        });
+
+        const pct = Math.round((correct / session.items.length) * 100);
+        st.attempts += 1;
+        if (pct > st.bestPct) st.bestPct = pct;
+        st.history.unshift({
+          date: new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          mode: session.mode,
+          subject: session.subject,
+          correct: correct,
+          total: session.items.length,
+          pct: pct
+        });
+        st.history = st.history.slice(0, 15);
+        saveStats(st);
+
+        session.score = { correct, total: session.items.length, pct, passed: pct >= 60 };
+        renderSimulator();
+        window.scrollTo({ top: 180, behavior: 'smooth' });
+      };
+
+      function renderSetupScreen() {
+        const mount = document.getElementById('coe-view-simulator');
+        const st = loadStats();
+
+        mount.innerHTML = `
+          <div class="card" style="margin-bottom:26px;padding:28px 32px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:22px;">
+              <div>
+                <span class="eyebrow">STEP 1 • เลือกรูปแบบการฝึกสอบ</span>
+                <h2 style="font-size:1.45rem;margin-bottom:4px;">ตั้งค่าชุดข้อสอบจำลองภาคีวิศวกร (คลังข้อสอบ ${QUESTIONS.length} ข้อ)</h2>
+                <p style="margin:0;color:var(--ink-600);font-size:0.95rem;">เกณฑ์ผ่านมาตรฐานสภาวิศวกร: ต้องได้คะแนนไม่น้อยกว่าร้อยละ 60 (60%)</p>
+              </div>
+              ${st.attempts > 0 ? `
+                <div style="background:var(--bg-canvas);border:1px solid var(--border-light);border-radius:14px;padding:10px 18px;text-align:right;">
+                  <div style="font-size:0.78rem;color:var(--ink-500);">สถิติสูงสุดของคุณ</div>
+                  <strong style="font-size:1.25rem;color:${st.bestPct >= 60 ? 'var(--emerald-700)' : 'var(--crimson-700)'};">${st.bestPct}%</strong>
+                  <span style="font-size:0.8rem;color:var(--ink-500);">(${st.attempts} รอบ)</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="mode-selector">
+              <button type="button" class="mode-card ${setupMode === 'practice' ? 'selected' : ''}" data-mode="practice">
+                <div style="font-size:1.5rem;margin-bottom:6px;">🎯</div>
+                <strong style="font-family:var(--font-heading);font-size:1.08rem;color:var(--ink-950);display:block;margin-bottom:4px;">
+                  โหมดฝึกฝนรายวิชา (ตรวจและดูเฉลยทันที)
+                </strong>
+                <span style="font-size:0.88rem;color:var(--ink-600);">
+                  เหมาะสำหรับทบทวนทีละข้อ ตอบปุ๊บรู้ผลทันที พร้อมกล่องสูตรคำนวณและคำอธิบายวิธีคิดละเอียด
+                </span>
+              </button>
+
+              <button type="button" class="mode-card ${setupMode === 'timed' ? 'selected' : ''}" data-mode="timed">
+                <div style="font-size:1.5rem;margin-bottom:6px;">⏱️</div>
+                <strong style="font-family:var(--font-heading);font-size:1.08rem;color:var(--ink-950);display:block;margin-bottom:4px;">
+                  โหมดจำลองสอบจริงจับเวลา (Timed Mock Exam)
+                </strong>
+                <span style="font-size:0.88rem;color:var(--ink-600);">
+                  จำลองบรรยากาศห้องสอบสภาวิศวกร มีเวลานับถอยหลัง ปักธงข้อไม่มั่นใจ และประเมินผลผ่าน/ไม่ผ่านที่เกณฑ์ 60%
+                </span>
+              </button>
+            </div>
+
+            <span class="eyebrow eyebrow-navy">STEP 2 • เลือกหมวดวิชาที่ต้องการทดสอบ</span>
+            <div class="subject-pick-grid">
+              <button type="button" class="subject-pick-item ${selectedSubject === 'all' ? 'selected' : ''}" data-sub="all">
+                <span style="font-size:1.4rem;">🏆</span>
+                <div>
+                  <strong style="display:block;font-family:var(--font-heading);font-size:0.92rem;color:var(--ink-950);">สุ่มรวมทุกหมวดวิชา (Full Mix)</strong>
+                  <span style="font-size:0.78rem;color:var(--ink-500);">คลังรวม ${QUESTIONS.length} ข้อ (พื้นฐาน + วิชาเฉพาะ IE)</span>
+                </div>
+              </button>
+              ${SUBJECTS.map((s) => {
+                const cnt = QUESTIONS.filter((q) => q.subject === s.id).length;
+                return `
+                  <button type="button" class="subject-pick-item ${selectedSubject === s.id ? 'selected' : ''}" data-sub="${s.id}">
+                    <span style="font-size:1.4rem;">${s.icon}</span>
+                    <div>
+                      <strong style="display:block;font-family:var(--font-heading);font-size:0.9rem;color:var(--ink-950);">${s.nameTh}</strong>
+                      <span style="font-size:0.78rem;color:var(--ink-500);">${s.code} • ${cnt} ข้อ</span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding-top:18px;border-top:1px solid var(--border-light);">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <strong style="font-family:var(--font-heading);font-size:0.92rem;">จำนวนข้อในรอบนี้:</strong>
+                ${[10, 20, 40, 60].map((n) => `
+                  <button type="button" class="filter-btn ${selectedCount === n ? 'active' : ''}" data-qcount="${n}">
+                    ${n === 60 ? 'ครบทุกข้อ (สูงสุด 60)' : n + ' ข้อ'}
+                  </button>
+                `).join('')}
+              </div>
+
+              <button type="button" class="btn btn-crimson btn-lg" onclick="window.startCoeSession()">
+                เริ่มทำข้อสอบทันที →
+              </button>
+            </div>
+          </div>
+        `;
+
+        mount.querySelectorAll('[data-mode]').forEach((b) => {
+          b.addEventListener('click', () => {
+            setupMode = b.getAttribute('data-mode');
+            renderSetupScreen();
+          });
+        });
+
+        mount.querySelectorAll('[data-sub]').forEach((b) => {
+          b.addEventListener('click', () => {
+            selectedSubject = b.getAttribute('data-sub');
+            renderSetupScreen();
+          });
+        });
+
+        mount.querySelectorAll('[data-qcount]').forEach((b) => {
+          b.addEventListener('click', () => {
+            selectedCount = Number(b.getAttribute('data-qcount'));
+            renderSetupScreen();
+          });
+        });
+      }
+
+      function renderActiveSession() {
+        const mount = document.getElementById('coe-view-simulator');
+        const idx = session.currentIndex;
+        const q = session.items[idx];
+        const subInfo = getSubjectInfo(q.subject);
+        const userAns = session.answers[idx];
+        const isRevealed = session.mode === 'practice' && session.revealed[idx];
+        const answeredCount = Object.keys(session.answers).length;
+
+        mount.innerHTML = `
+          <div class="exam-workspace">
+            <div class="question-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="tag tag-gold">${subInfo.icon} ${subInfo.nameTh}</span>
+                  <span class="tag">ข้อที่ ${idx + 1} / ${session.items.length}</span>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="window.toggleFlag(${idx})">
+                  ${session.flagged[idx] ? '🚩 ปักธงทบทวนแล้ว' : '🏳️ ปักธงไว้ดูซ้ำ'}
+                </button>
+              </div>
+
+              <h3 style="font-size:1.18rem;line-height:1.62;margin-bottom:8px;">
+                ${q.question}
+              </h3>
+
+              <div class="choice-list">
+                ${q.choices.map((ch, cIdx) => {
+                  let cls = '';
+                  if (isRevealed) {
+                    if (cIdx === q.answerIndex) cls = 'correct';
+                    else if (cIdx === userAns) cls = 'wrong';
+                  } else if (userAns === cIdx) {
+                    cls = 'selected';
+                  }
+                  return `
+                    <button type="button" class="choice-btn ${cls}" ${isRevealed ? 'disabled' : ''} onclick="window.selectChoice(${idx}, ${cIdx})">
+                      <span class="choice-letter">${LETTERS[cIdx]}</span>
+                      <span>${ch}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${isRevealed ? `
+                <div class="explain-panel" style="border-left-color:${userAns === q.answerIndex ? 'var(--emerald-600)' : '#dc2626'};">
+                  <strong style="display:block;font-family:var(--font-heading);font-size:1rem;color:${userAns === q.answerIndex ? 'var(--emerald-700)' : '#dc2626'};margin-bottom:10px;">
+                    ${userAns === q.answerIndex ? '✓ ตอบถูกต้อง! เยี่ยมมากครับ' : `✕ ยังไม่ถูกครับ — คำตอบที่ถูกต้องคือข้อ (${LETTERS[q.answerIndex]})`}
+                  </strong>
+                  ${q.formula ? `<div class="formula-chip">📐 สูตร/หลักการ: ${q.formula}</div>` : ''}
+                  <div style="font-size:0.95rem;line-height:1.72;color:var(--ink-800);">
+                    <strong>วิธีคิด:</strong> ${q.explanation}
+                  </div>
+                </div>
+              ` : ''}
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;padding-top:18px;border-top:1px solid var(--border-light);">
+                <button type="button" class="btn btn-outline" ${idx === 0 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''} onclick="window.goQuestion(${idx - 1})">
+                  ← ข้อก่อนหน้า
+                </button>
+                <div style="display:flex;gap:10px;">
+                  ${idx < session.items.length - 1 ? `
+                    <button type="button" class="btn btn-primary" onclick="window.goQuestion(${idx + 1})">
+                      ข้อถัดไป →
+                    </button>
+                  ` : `
+                    <button type="button" class="btn btn-crimson" onclick="window.finishCoeSession()">
+                      ส่งกระดาษคำตอบและดูผลคะแนน ✓
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+
+            <aside class="exam-sidebar">
+              ${session.mode === 'timed' ? `
+                <div class="timer-pill" id="coe-live-timer">⏱️ ${formatTime(session.remainingSec)}</div>
+              ` : `
+                <div style="background:var(--crimson-50);color:var(--crimson-800);font-family:var(--font-heading);font-weight:700;font-size:0.88rem;padding:10px 14px;border-radius:10px;margin-bottom:14px;text-align:center;">
+                  🎯 โหมดฝึกฝน (เฉลยทันที)
+                </div>
+              `}
+
+              <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:10px;color:var(--ink-600);">
+                <span>ตอบแล้ว <strong>${answeredCount}/${session.items.length}</strong> ข้อ</span>
+                <span>เกณฑ์ผ่าน <strong>60%</strong></span>
+              </div>
+
+              <div class="q-nav-grid">
+                ${session.items.map((_, i) => {
+                  const ans = session.answers[i] !== undefined;
+                  const act = i === idx;
+                  const flg = session.flagged[i];
+                  return `<button type="button" class="q-nav-dot ${act ? 'active' : ''} ${ans ? 'answered' : ''} ${flg ? 'flagged' : ''}" onclick="window.goQuestion(${i})">${i + 1}</button>`;
+                }).join('')}
+              </div>
+
+              <button type="button" class="btn btn-crimson" style="width:100%;margin-bottom:10px;" onclick="window.finishCoeSession()">
+                ส่งข้อสอบและประเมินผล
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="window.resetToSetup()">
+                เลือกหมวดวิชาใหม่
+              </button>
+            </aside>
+          </div>
+        `;
+      }
+
+      function renderResultScreen() {
+        const mount = document.getElementById('coe-view-simulator');
+        const sc = session.score;
+
+        mount.innerHTML = `
+          <div class="cta-panel" style="margin-bottom:30px;background:${sc.passed
+            ? 'linear-gradient(135deg, #064e3b 0%, #0f1b31 100%)'
+            : 'linear-gradient(135deg, #731223 0%, #0f1b31 100%)'};">
+            <div>
+              <span class="tag ${sc.passed ? 'tag-emerald' : 'tag-gold'}" style="margin-bottom:12px;display:inline-block;">
+                ${sc.passed ? '🏆 ผ่านเกณฑ์มาตรฐานสภาวิศวกร (≥ 60%)' : '💪 ยังไม่ถึงเกณฑ์ 60% — ทบทวนเฉลยด้านล่างแล้วลองใหม่อีกครั้ง!'}
+              </span>
+              <h2 style="font-size:2rem;margin-bottom:8px;">
+                คะแนนของคุณ: ${sc.correct} / ${sc.total} ข้อ (${sc.pct}%)
+              </h2>
+              <p style="margin:0;">
+                ${sc.passed
+                  ? 'ยอดเยี่ยมมาก! คุณทำคะแนนผ่านเกณฑ์จำลองระดับภาคีวิศวกร สาขาวิศวกรรมอุตสาหการ ลองฝึกทำซ้ำให้ครบทุกหมวดวิชาเพื่อความแม่นยำ 100% ในสนามสอบจริง'
+                  : 'ไม่เป็นไรเลยครับ! ดูสูตรและวิธีคิดละเอียดในข้อที่ตอบผิดด้านล่าง หรือไปที่แท็บ "สถิติ & วิเคราะห์จุดอ่อน" เพื่อเจาะฝึกเฉพาะวิชาที่ยังไม่แม่น'}
+              </p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;min-width:230px;">
+              <button type="button" class="btn btn-crimson btn-lg" onclick="window.startCoeSession()">
+                สุ่มข้อสอบชุดใหม่อีกรอบ ↻
+              </button>
+              <button type="button" class="btn btn-outline-light" onclick="window.resetToSetup()">
+                เปลี่ยนหมวดวิชา / ตั้งค่าใหม่
+              </button>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom:18px;">เฉลยและวิธีคิดละเอียดครบทุกข้อ (${session.items.length} ข้อ)</h3>
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            ${session.items.map((q, i) => {
+              const uAns = session.answers[i];
+              const isOk = uAns === q.answerIndex;
+              const subInfo = getSubjectInfo(q.subject);
+              return `
+                <div class="card" style="padding:24px;border-left:5px solid ${isOk ? 'var(--emerald-600)' : '#dc2626'};">
+                  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                    <span class="tag">${subInfo.icon} ข้อที่ ${i + 1} • ${subInfo.nameTh}</span>
+                    <strong style="color:${isOk ? 'var(--emerald-700)' : '#dc2626'};font-family:var(--font-heading);font-size:0.9rem;">
+                      ${isOk ? '✓ ตอบถูก' : (uAns === undefined ? '− ไม่ได้ตอบ' : '✕ ตอบผิด')}
+                    </strong>
+                  </div>
+                  <h4 style="font-size:1.04rem;margin-bottom:12px;line-height:1.55;">${q.question}</h4>
+                  <div style="font-size:0.93rem;margin-bottom:12px;">
+                    ${uAns !== undefined && !isOk ? `<div style="color:#dc2626;margin-bottom:4px;">คำตอบที่เลือก: (${LETTERS[uAns]}) ${q.choices[uAns]}</div>` : ''}
+                    <div style="color:var(--emerald-700);font-weight:700;">เฉลยที่ถูกต้อง: (${LETTERS[q.answerIndex]}) ${q.choices[q.answerIndex]}</div>
+                  </div>
+                  ${q.formula ? `<div class="formula-chip">📐 ${q.formula}</div>` : ''}
+                  <div style="font-size:0.92rem;color:var(--ink-700);line-height:1.7;">
+                    <strong>คำอธิบาย:</strong> ${q.explanation}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderSimulator() {
+        if (!session) renderSetupScreen();
+        else if (session.finished) renderResultScreen();
+        else renderActiveSession();
+      }
+
+      function renderFormulas() {
+        const mount = document.getElementById('coe-view-formulas');
+        mount.innerHTML = `
+          <div class="section-header">
+            <span class="eyebrow">CHEAT SHEET • สูตรคำนวณหลักที่ออกสอบบ่อย</span>
+            <h2>สรุปสูตรสำคัญเตรียมสอบใบอนุญาต กว. วิศวกรรมอุตสาหการ</h2>
+            <p>ทบทวนสมการหลักและหน่วยวัดก่อนเข้าห้องสอบสภาวิศวกร หรือคลิกสลับกลับไปทดลองทำโจทย์คำนวณได้ทันที</p>
+          </div>
+          <div class="grid-2">
+            ${FORMULAS.map((grp) => `
+              <div class="card">
+                <h3 style="font-size:1.18rem;color:var(--crimson-800);margin-bottom:14px;">📐 ${grp.subject}</h3>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  ${grp.items.map((f) => `<div class="formula-chip" style="margin:0;">${f}</div>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderStats() {
+        const mount = document.getElementById('coe-view-stats');
+        const st = loadStats();
+
+        mount.innerHTML = `
+          <div class="grid-3" style="margin-bottom:28px;">
+            <div class="card">
+              <div style="font-size:0.84rem;color:var(--ink-500);">จำนวนรอบที่ส่งข้อสอบ</div>
+              <div style="font-size:2.1rem;font-weight:800;font-family:var(--font-en);color:var(--ink-950);">${st.attempts} รอบ</div>
+            </div>
+            <div class="card">
+              <div style="font-size:0.84rem;color:var(--ink-500);">คะแนนสูงสุดที่ทำได้</div>
+              <div style="font-size:2.1rem;font-weight:800;font-family:var(--font-en);color:${st.bestPct >= 60 ? 'var(--emerald-700)' : 'var(--crimson-700)'};">${st.bestPct}%</div>
+            </div>
+            <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+              <div style="font-size:0.84rem;color:var(--ink-500);">จัดการข้อมูลสถิติบนเครื่องนี้</div>
+              <button type="button" class="btn btn-outline btn-sm" style="align-self:flex-start;margin-top:8px;" id="clear-coe-stats-btn">
+                ล้างประวัติสถิติเริ่มต้นใหม่
+              </button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:28px;">
+            <h3 style="margin-bottom:6px;">วิเคราะห์ความแม่นยำแยกตามหมวดวิชา (เกณฑ์มาตรฐาน ≥ 60%)</h3>
+            <p style="font-size:0.9rem;color:var(--ink-500);margin-bottom:20px;">หมวดใดต่ำกว่า 60% แนะนำให้กดปุ่ม "ฝึกหมวดนี้" เพื่อทบทวนสูตรและแนวโจทย์เฉพาะทาง</p>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              ${SUBJECTS.map((s) => {
+                const rec = st.bySubject[s.id] || { correct: 0, total: 0 };
+                const pct = rec.total > 0 ? Math.round((rec.correct / rec.total) * 100) : 0;
+                const barColor = rec.total === 0 ? '#cbd5e1' : (pct >= 60 ? 'var(--emerald-600)' : 'var(--crimson-700)');
+                return `
+                  <div style="padding-bottom:14px;border-bottom:1px solid var(--border-light);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                      <div>
+                        <strong>${s.icon} ${s.nameTh}</strong>
+                        <span style="font-size:0.84rem;color:var(--ink-500);margin-left:8px;">
+                          ${rec.total > 0 ? `ตอบถูก ${rec.correct}/${rec.total} ครั้ง (${pct}%)` : 'ยังไม่ได้ฝึกทำ'}
+                        </span>
+                      </div>
+                      <button type="button" class="btn btn-outline btn-sm" onclick="window.startCoeSession('${s.id}', 'practice')">
+                        ฝึกหมวดนี้ →
+                      </button>
+                    </div>
+                    <div class="mastery-bar-track">
+                      <div class="mastery-bar-fill" style="width:${pct}%;background:${barColor};"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${st.history.length > 0 ? `
+            <div class="card">
+              <h3 style="margin-bottom:14px;">ประวัติการทำข้อสอบล่าสุด</h3>
+              <table class="credit-table">
+                <thead>
+                  <tr>
+                    <th>วัน-เวลา</th>
+                    <th>โหมด</th>
+                    <th>คะแนน</th>
+                    <th>ผลการประเมิน (เกณฑ์ 60%)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${st.history.map((h) => `
+                    <tr>
+                      <td>${h.date}</td>
+                      <td>${h.mode === 'timed' ? '⏱️ จับเวลาสอบจริง' : '🎯 ฝึกฝนรายวิชา'}</td>
+                      <td><strong>${h.correct}/${h.total} (${h.pct}%)</strong></td>
+                      <td>
+                        <span class="tag ${h.pct >= 60 ? 'tag-emerald' : 'tag-gold'}">
+                          ${h.pct >= 60 ? 'ผ่านเกณฑ์ ≥ 60%' : 'ควรทบทวนเพิ่ม'}
+                        </span>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+        `;
+
+        const clr = document.getElementById('clear-coe-stats-btn');
+        if (clr) {
+          clr.addEventListener('click', () => {
+            localStorage.removeItem(STATS_KEY);
+            renderStats();
+          });
+        }
+      }
+
+      function switchTab(tab) {
+        activeView = tab;
+        document.querySelectorAll('.coe-tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-coetab') === tab);
+        });
+        document.getElementById('coe-view-simulator').style.display = tab === 'simulator' ? 'block' : 'none';
+        document.getElementById('coe-view-formulas').style.display = tab === 'formulas' ? 'block' : 'none';
+        document.getElementById('coe-view-stats').style.display = tab === 'stats' ? 'block' : 'none';
+
+        if (tab === 'simulator') renderSimulator();
+        if (tab === 'formulas') renderFormulas();
+        if (tab === 'stats') renderStats();
+      }
+
+      document.querySelectorAll('.coe-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-coetab')));
+      });
+
+      renderSimulator();
+    })();
+  </script>
+</body>
+</html>

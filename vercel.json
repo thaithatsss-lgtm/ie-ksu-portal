@@ -10,6 +10,8 @@
     { "source": "/services", "destination": "/student-life.html" },
     { "source": "/alumni", "destination": "/student-life.html" },
     { "source": "/news", "destination": "/student-life.html" },
-    { "source": "/careers", "destination": "/curriculum.html" }
+    { "source": "/careers", "destination": "/curriculum.html" },
+    { "source": "/exam", "destination": "/coe-exam.html" },
+    { "source": "/quiz", "destination": "/coe-exam.html" }
   ]
 }
