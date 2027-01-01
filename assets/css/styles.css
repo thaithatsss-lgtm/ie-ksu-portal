@@ -271,14 +271,22 @@ img {
   align-items: center;
   justify-content: space-between;
   min-height: 78px;
-  gap: 18px;
+  gap: 14px;
+}
+
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 0 1 auto;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 13px;
-  flex-shrink: 0;
+  gap: 12px;
+  min-width: 0;
 }
 
 .brand-crest {
@@ -378,12 +386,25 @@ img {
 
 .menu-toggle {
   display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   background: var(--bg-white);
   border: 1px solid var(--border-medium);
-  border-radius: var(--radius-xs);
-  padding: 9px 11px;
+  border-radius: 11px;
+  padding: 0;
   cursor: pointer;
   color: var(--ink-950);
+  flex-shrink: 0;
+  box-shadow: var(--shadow-xs);
+  transition: all 0.18s ease;
+}
+.menu-toggle:hover,
+.menu-toggle[aria-expanded="true"] {
+  border-color: var(--crimson-700);
+  color: var(--crimson-700);
+  background: var(--crimson-50);
 }
 
 /* ========================
@@ -1805,7 +1826,7 @@ img {
 /* ========================
    RESPONSIVE DESIGN
 ======================== */
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
   .hero-grid,
   .bento-pillars {
     grid-template-columns: 1fr;
@@ -1832,22 +1853,43 @@ img {
   .footer-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  .navbar-left {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .navbar-center {
+    position: static;
+    width: 0;
+    flex: 0 0 0;
+  }
   .nav-menu {
     display: none;
     position: absolute;
-    top: 78px;
-    left: 16px;
-    right: 16px;
+    top: calc(100% + 6px);
+    left: 14px;
+    right: 14px;
     background: var(--bg-white);
     border-radius: var(--radius-lg);
     flex-direction: column;
     align-items: stretch;
-    padding: 16px;
+    padding: 12px;
+    gap: 4px;
     border: 1px solid var(--border-light);
     box-shadow: var(--shadow-lg);
+    z-index: 1050;
   }
   .nav-menu.open {
     display: flex;
+  }
+  .nav-menu .nav-link {
+    display: block;
+    font-size: 0.96rem;
+    padding: 11px 16px;
+    border-radius: 12px;
+  }
+  .nav-menu .nav-link.active {
+    background: var(--crimson-50);
+    color: var(--crimson-800);
   }
   .menu-toggle {
     display: inline-flex;
@@ -1855,8 +1897,87 @@ img {
 }
 
 @media (max-width: 720px) {
+  .container {
+    padding: 0 14px;
+  }
   .topbar-hide-sm {
     display: none;
+  }
+  .topbar-inner {
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-height: 34px;
+  }
+  .topbar-left {
+    min-width: 0;
+    flex: 1;
+  }
+  .topbar-badge {
+    font-size: 0.72rem;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .navbar {
+    min-height: 64px;
+    gap: 8px;
+  }
+  .navbar-left {
+    gap: 9px;
+  }
+  .menu-toggle {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand-crest {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    padding: 3px;
+  }
+  .brand-text {
+    min-width: 0;
+  }
+  .brand-kicker {
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+  }
+  .brand-title {
+    font-size: 0.88rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-subtitle {
+    font-size: 0.68rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-apply-btn {
+    padding: 7px 12px;
+    font-size: 0.78rem;
+  }
+  .nav-apply-arrow {
+    display: none;
+  }
+  .search-input {
+    min-width: 0 !important;
+    width: 100%;
+  }
+  .coe-tabs {
+    display: flex;
+    width: 100%;
+    border-radius: 16px;
+  }
+  .coe-tab-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    font-size: 0.82rem;
+    padding: 9px 10px;
   }
   .stats-grid,
   .grid-2,
@@ -1870,13 +1991,13 @@ img {
   .cta-panel {
     flex-direction: column;
     align-items: flex-start;
-    padding: 34px 26px;
+    padding: 30px 20px;
   }
   .hero {
-    padding: 40px 0 80px;
+    padding: 32px 0 72px;
   }
   .hero-frame img {
-    height: 300px;
+    height: 260px;
   }
   .hero-visual {
     padding-left: 0;
@@ -1884,6 +2005,15 @@ img {
   .hero-floating-card {
     left: 10px;
     top: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-subtitle {
+    display: none;
+  }
+  .brand-title {
+    font-size: 0.83rem;
   }
 }
 
