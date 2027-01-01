@@ -80,6 +80,9 @@
               081-799-5035
             </a>
             <a class="topbar-link topbar-hide-sm" href="${DATA.org.uniUrl}" target="_blank" rel="noopener">KSU.AC.TH ↗</a>
+            <button type="button" id="topbar-member-btn" class="topbar-link" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:999px;padding:3px 11px;cursor:pointer;font-family:var(--font-heading);font-size:0.76rem;color:#fff;">
+              👤 ${lang === 'en' ? 'Sign In' : 'สมาชิก'}
+            </button>
             <div class="lang-toggle" role="group" aria-label="Language Switcher">
               <button type="button" class="lang-btn ${lang === 'th' ? 'active' : ''}" data-set-lang="th">TH</button>
               <button type="button" class="lang-btn ${lang === 'en' ? 'active' : ''}" data-set-lang="en">EN</button>
@@ -132,6 +135,34 @@
     mount.querySelectorAll('[data-set-lang]').forEach((btn) => {
       btn.addEventListener('click', () => setLang(btn.getAttribute('data-set-lang')));
     });
+
+    const memBtn = document.getElementById('topbar-member-btn');
+    if (memBtn) {
+      const syncMemBtn = () => {
+        if (!window.IE_AUTH) return;
+        const u = window.IE_AUTH.getUser();
+        const p = window.IE_AUTH.getProfile();
+        const adm = window.IE_AUTH.isAdmin();
+        if (u) {
+          const shortName = ((p && p.full_name) || u.email || 'สมาชิก').split(' ')[0].slice(0, 14);
+          memBtn.innerHTML = `${adm ? '⚙️' : '👤'} ${shortName}`;
+          memBtn.style.background = 'rgba(16, 185, 129, 0.22)';
+          memBtn.style.borderColor = 'rgba(52, 211, 153, 0.5)';
+        } else {
+          memBtn.innerHTML = `👤 ${lang === 'en' ? 'Sign In' : 'สมาชิก'}`;
+          memBtn.style.background = 'rgba(255,255,255,0.1)';
+          memBtn.style.borderColor = 'rgba(255,255,255,0.18)';
+        }
+      };
+      syncMemBtn();
+      memBtn.addEventListener('click', () => {
+        if (window.openAuthModal) window.openAuthModal();
+      });
+      if (window.IE_AUTH && !window.__ieTopbarSubbed) {
+        window.__ieTopbarSubbed = true;
+        window.IE_AUTH.onChange(() => renderHeader(getLang()));
+      }
+    }
 
     const menuBtn = document.getElementById('mobile-menu-btn');
     const menu = document.getElementById('main-nav-menu');
@@ -430,6 +461,49 @@
   }
 
   window.IE_APP = { getLang, setLang, applyTranslations, initScrollReveal };
+
+  // Auto-load central Supabase Auth client & sync cloud news across pages
+  async function syncCloudPortalNews() {
+    if (!window.IE_KSU_ACTIVITIES || !window.IE_AUTH) return;
+    await window.IE_AUTH.ready();
+    const sb = window.IE_AUTH.getClient();
+    if (!sb) return;
+    const { data } = await sb
+      .from('portal_news')
+      .select('*')
+      .eq('is_published', true)
+      .order('created_at', { ascending: false });
+    if (Array.isArray(data) && data.length > 0) {
+      const staticOnly = window.IE_KSU_ACTIVITIES.filter((a) => !String(a.id).startsWith('news-'));
+      const cloudMapped = data.map((row) => ({
+        id: 'news-' + row.id,
+        isCloudNews: true,
+        date: row.date_label,
+        category: row.category,
+        titleTh: row.title_th,
+        titleEn: row.title_en || row.title_th,
+        summaryTh: row.summary_th,
+        summaryEn: row.summary_en || row.summary_th,
+        postUrl: row.post_url || 'https://www.facebook.com/ie.ksu',
+        images: Array.isArray(row.images) && row.images.length ? row.images : ['assets/images/brand/hero.jpg']
+      }));
+      window.IE_KSU_ACTIVITIES = cloudMapped.concat(staticOnly);
+      if (typeof window.onPageLangChange === 'function') {
+        window.onPageLangChange(getLang());
+      }
+    }
+  }
+
+  if (!window.IE_AUTH && !document.getElementById('ie-supabase-client-js')) {
+    const sc = document.createElement('script');
+    sc.id = 'ie-supabase-client-js';
+    sc.src = 'assets/js/supabase-client.js?v=7';
+    sc.async = true;
+    sc.onload = () => syncCloudPortalNews();
+    document.head.appendChild(sc);
+  } else {
+    setTimeout(syncCloudPortalNews, 50);
+  }
 
   document.addEventListener('DOMContentLoaded', () => {
     const lang = getLang();
