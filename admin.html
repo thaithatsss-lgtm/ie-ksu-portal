@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ระบบจัดการหลังบ้าน (Admin Portal) | IE KSU มหาวิทยาลัยกาฬสินธุ์</title>
+  <link rel="icon" href="assets/images/brand/ie-icon.png" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=7" />
+</head>
+<body>
+  <div id="site-header-mount"></div>
+
+  <main id="main-content">
+    <section class="page-banner" style="padding:44px 0 48px;">
+      <div class="container">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+          <div>
+            <div class="breadcrumb">
+              <a href="index.html">หน้าหลัก</a>
+              <span>/</span>
+              <span>ระบบจัดการหลังบ้าน (Admin Dashboard)</span>
+            </div>
+            <h1 style="font-size:2rem;margin-bottom:6px;">⚙️ ระบบบริหารจัดการเว็บไซต์ IE-KSU</h1>
+            <p style="font-size:0.98rem;">สำหรับคณาจารย์ผู้ดูแลระบบในการติดตามสถิติสมาชิก ผลสอบ กว. จัดการคลังข้อสอบ และเผยแพร่ข่าวสารกิจกรรม</p>
+          </div>
+          <div id="admin-user-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:40px;">
+      <div class="container" id="admin-root-mount">
+        <div class="card" style="text-align:center;padding:48px;">
+          กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ...
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer-mount"></div>
+  <script src="assets/js/site-data.js?v=7"></script>
+  <script src="assets/js/coe-questions.js?v=7"></script>
+  <script src="assets/js/supabase-client.js?v=7"></script>
+  <script src="assets/js/app.js?v=7"></script>
+  <script>
+    (function () {
+      const SUBJECTS = window.IE_COE_SUBJECTS || [];
+      const BASE_Q = window.IE_COE_QUESTIONS || [];
+
+      let activeTab = 'members'; // 'members' | 'questions' | 'news' | 'admins'
+      let memberFilter = 'all';
+      let memberSearch = '';
+
+      let dbMembers = [];
+      let dbAttempts = [];
+      let dbCustomQ = [];
+      let dbNews = [];
+      let dbAdmins = [];
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderAuthGate(authMode) {
+        const mode = authMode || 'login';
+        const root = document.getElementById('admin-root-mount');
+        const userBar = document.getElementById('admin-user-bar');
+        if (userBar) userBar.innerHTML = '';
+
+        const u = window.IE_AUTH && window.IE_AUTH.getUser();
+        if (u && !window.IE_AUTH.isAdmin()) {
+          root.innerHTML = `
+            <div class="card" style="max-width:560px;margin:0 auto;text-align:center;padding:44px 32px;">
+              <div style="font-size:2.5rem;margin-bottom:10px;">🔒</div>
+              <h2 style="font-size:1.4rem;margin-bottom:8px;">จำกัดสิทธิ์เฉพาะผู้ดูแลระบบ (Admin Only)</h2>
+              <p style="color:var(--ink-600);margin-bottom:20px;">
+                บัญชีปัจจุบัน (<strong>${esc(u.email)}</strong>) เป็นบัญชีสมาชิกทั่วไป ไม่มีสิทธิ์เข้าถึงระบบหลังบ้าน กรุณาเข้าสู่ระบบด้วยอีเมลผู้ดูแลระบบที่ได้รับอนุญาต
+              </p>
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                <button type="button" class="btn btn-crimson" id="adm-switch-acc-btn">สลับบัญชีผู้ดูแลระบบ</button>
+                <a href="index.html" class="btn btn-outline">กลับหน้าหลัก</a>
+              </div>
+            </div>
+          `;
+          document.getElementById('adm-switch-acc-btn').addEventListener('click', async () => {
+            const sb = window.IE_AUTH.getClient();
+            if (sb) await sb.auth.signOut();
+            renderAuthGate('login');
+          });
+          return;
+        }
+
+        root.innerHTML = `
+          <div class="card" style="max-width:520px;margin:0 auto;padding:34px 32px;">
+            <span class="tag tag-gold" style="margin-bottom:10px;display:inline-block;">ADMIN AUTHENTICATION</span>
+            <h2 style="font-size:1.45rem;margin-bottom:6px;">
+              ${mode === 'login' ? 'เข้าสู่ระบบผู้ดูแลระบบ IE-KSU' : 'ตั้งรหัสผ่านผู้ดูแลระบบครั้งแรก'}
+            </h2>
+            <p style="font-size:0.9rem;color:var(--ink-600);margin-bottom:18px;">
+              ${mode === 'login'
+                ? 'กรอกอีเมลและรหัสผ่านของผู้ดูแลระบบ (หากเข้าใช้งานครั้งแรก ให้กดแท็บ "ตั้งรหัสผ่านครั้งแรก")'
+                : 'สำหรับอีเมลอาจารย์ที่ได้รับสิทธิ์ Admin แล้ว (เช่น thaithatsss@gmail.com) ใช้ตั้งรหัสผ่านเข้าหลังบ้านครั้งแรก'}
+            </p>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg-subtle);padding:5px;border-radius:12px;margin-bottom:18px;">
+              <button type="button" class="coe-tab-btn ${mode === 'login' ? 'active' : ''}" id="adm-tab-login" style="border-radius:9px;padding:8px;">🔑 เข้าสู่ระบบ</button>
+              <button type="button" class="coe-tab-btn ${mode === 'setup' ? 'active' : ''}" id="adm-tab-setup" style="border-radius:9px;padding:8px;">✨ ตั้งรหัสผ่านครั้งแรก</button>
+            </div>
+
+            <div id="adm-auth-msg" style="display:none;padding:12px 14px;border-radius:10px;font-size:0.88rem;font-weight:600;margin-bottom:14px;"></div>
+
+            <form id="adm-auth-form" style="display:flex;flex-direction:column;gap:14px;">
+              ${mode === 'setup' ? `
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:4px;">ชื่อ - นามสกุลผู้ดูแลระบบ *</label>
+                  <input type="text" id="adm-fullname" required class="search-input" style="width:100%;min-width:0;" placeholder="เช่น ผศ.ดร.ไทยทัศน์ สุดสวนสี" />
+                </div>
+              ` : ''}
+              <div>
+                <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:4px;">อีเมลผู้ดูแลระบบ *</label>
+                <input type="email" id="adm-email" required class="search-input" style="width:100%;min-width:0;" placeholder="thaithatsss@gmail.com" />
+              </div>
+              <div>
+                <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:4px;">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร) *</label>
+                <input type="password" id="adm-pass" required minlength="6" class="search-input" style="width:100%;min-width:0;" placeholder="••••••••" />
+              </div>
+              <button type="submit" id="adm-submit" class="btn btn-crimson btn-lg" style="width:100%;">
+                ${mode === 'login' ? 'เข้าสู่หน้าจัดการหลังบ้าน →' : 'ยืนยันตั้งรหัสผ่าน Admin →'}
+              </button>
+            </form>
+          </div>
+        `;
+
+        document.getElementById('adm-tab-login').addEventListener('click', () => renderAuthGate('login'));
+        document.getElementById('adm-tab-setup').addEventListener('click', () => renderAuthGate('setup'));
+
+        document.getElementById('adm-auth-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await window.IE_AUTH.ready();
+          const sb = window.IE_AUTH.getClient();
+          const msg = document.getElementById('adm-auth-msg');
+          const btn = document.getElementById('adm-submit');
+          const email = document.getElementById('adm-email').value.trim().toLowerCase();
+          const password = document.getElementById('adm-pass').value;
+
+          const showMsg = (txt, err) => {
+            msg.style.display = 'block';
+            msg.style.background = err ? '#fef2f2' : 'var(--emerald-50)';
+            msg.style.color = err ? '#dc2626' : 'var(--emerald-700)';
+            msg.textContent = txt;
+          };
+
+          btn.disabled = true;
+          if (mode === 'login') {
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) {
+              btn.disabled = false;
+              showMsg('เข้าสู่ระบบไม่สำเร็จ: ' + error.message, true);
+              return;
+            }
+          } else {
+            const fullName = document.getElementById('adm-fullname').value.trim();
+            const { data, error } = await sb.auth.signUp({
+              email,
+              password,
+              options: {
+                data: { full_name: fullName, member_type: 'alumni' },
+                emailRedirectTo: window.location.origin + '/admin'
+              }
+            });
+            if (error) {
+              btn.disabled = false;
+              showMsg('ไม่สามารถตั้งรหัสผ่านได้: ' + error.message, true);
+              return;
+            }
+            if (!data.session) {
+              btn.disabled = false;
+              showMsg('ระบบส่งลิงก์ยืนยันไปที่อีเมล ' + email + ' แล้ว! กรุณาคลิกลิงก์ยืนยันในอีเมล 1 ครั้ง แล้วกลับมาเข้าสู่ระบบครับ', false);
+              return;
+            }
+          }
+        });
+      }
+
+      async function fetchAllAdminData() {
+        const sb = window.IE_AUTH.getClient();
+        const [mRes, aRes, qRes, nRes, admRes] = await Promise.all([
+          sb.from('member_profiles').select('*').order('created_at', { ascending: false }),
+          sb.from('coe_exam_attempts').select('*').order('created_at', { ascending: false }),
+          sb.from('coe_custom_questions').select('*').order('created_at', { ascending: false }),
+          sb.from('portal_news').select('*').order('created_at', { ascending: false }),
+          sb.from('admin_emails').select('*').order('created_at', { ascending: true })
+        ]);
+        dbMembers = (mRes && mRes.data) || [];
+        dbAttempts = (aRes && aRes.data) || [];
+        dbCustomQ = (qRes && qRes.data) || [];
+        dbNews = (nRes && nRes.data) || [];
+        dbAdmins = (admRes && admRes.data) || [];
+      }
+
+      function exportMembersCsv() {
+        const attemptMap = {};
+        dbAttempts.forEach((a) => {
+          if (!attemptMap[a.user_id]) attemptMap[a.user_id] = { count: 0, best: 0 };
+          attemptMap[a.user_id].count += 1;
+          const p = Math.round(Number(a.score_pct) || 0);
+          if (p > attemptMap[a.user_id].best) attemptMap[a.user_id].best = p;
+        });
+
+        const headers = [
+          'วันที่สมัคร', 'ชื่อ-นามสกุล', 'อีเมล', 'เบอร์โทร', 'ประเภทสมาชิก',
+          'รหัสนักศึกษา', 'ชั้นปี', 'หลักสูตร',
+          'รุ่นที่จบ', 'บริษัทปัจจุบัน', 'ตำแหน่งงาน', 'สถานะใบ กว.',
+          'โรงเรียน/หน่วยงาน', 'จังหวัด',
+          'จำนวนครั้งสอบ กว.', 'คะแนนสูงสุด (%)'
+        ];
+
+        const rows = dbMembers.map((m) => {
+          const st = attemptMap[m.id] || { count: 0, best: 0 };
+          const cols = [
+            new Date(m.created_at).toLocaleDateString('th-TH'),
+            m.full_name, m.email, m.phone || '',
+            window.IE_AUTH.memberTypeLabel(m.member_type),
+            m.student_id || '', m.year_level || '', m.program_track || '',
+            m.grad_cohort || '', m.company || '', m.job_title || '', m.coe_license_status || '',
+            m.school_or_org || '', m.province || '',
+            st.count, st.best
+          ];
+          return cols.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',');
+        });
+
+        const csvContent = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `IE-KSU-Members-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      function renderDashboard() {
+        const root = document.getElementById('admin-root-mount');
+        const userBar = document.getElementById('admin-user-bar');
+        const u = window.IE_AUTH.getUser();
+
+        if (userBar && u) {
+          userBar.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.12);padding:8px 14px;border-radius:12px;">
+              <span style="font-size:0.86rem;">✓ Admin: <strong>${esc(u.email)}</strong></span>
+              <button type="button" class="btn btn-outline-light btn-sm" id="adm-signout-btn">ออกจากระบบ</button>
+            </div>
+          `;
+          document.getElementById('adm-signout-btn').addEventListener('click', async () => {
+            await window.IE_AUTH.getClient().auth.signOut();
+          });
+        }
+
+        const studentsCnt = dbMembers.filter((m) => m.member_type === 'student').length;
+        const alumniCnt = dbMembers.filter((m) => m.member_type === 'alumni').length;
+        const genCnt = dbMembers.filter((m) => m.member_type === 'general').length;
+        const passCnt = dbAttempts.filter((a) => a.passed).length;
+        const passRate = dbAttempts.length > 0 ? Math.round((passCnt / dbAttempts.length) * 100) : 0;
+
+        root.innerHTML = `
+          <!-- KPI SUMMARY CARDS -->
+          <div class="grid-4" style="margin-bottom:26px;">
+            <div class="card" style="padding:20px 22px;">
+              <div style="font-size:0.82rem;color:var(--ink-500);">สมาชิกทั้งหมดในระบบ</div>
+              <div style="font-size:2rem;font-weight:800;font-family:var(--font-en);color:var(--ink-950);">${dbMembers.length} คน</div>
+              <div style="font-size:0.8rem;color:var(--ink-500);">นศ. ${studentsCnt} • ศิษย์เก่า ${alumniCnt} • ทั่วไป ${genCnt}</div>
+            </div>
+            <div class="card" style="padding:20px 22px;">
+              <div style="font-size:0.82rem;color:var(--ink-500);">การเข้าสอบจำลอง กว. สะสม</div>
+              <div style="font-size:2rem;font-weight:800;font-family:var(--font-en);color:var(--crimson-700);">${dbAttempts.length} ครั้ง</div>
+              <div style="font-size:0.8rem;color:var(--emerald-700);">อัตราผ่านเกณฑ์ 60%: ${passRate}%</div>
+            </div>
+            <div class="card" style="padding:20px 22px;">
+              <div style="font-size:0.82rem;color:var(--ink-500);">คลังข้อสอบ กว. ทั้งหมด</div>
+              <div style="font-size:2rem;font-weight:800;font-family:var(--font-en);color:var(--ink-950);">${BASE_Q.length + dbCustomQ.length} ข้อ</div>
+              <div style="font-size:0.8rem;color:var(--ink-500);">มาตรฐาน ${BASE_Q.length} + เพิ่มใหม่ ${dbCustomQ.length} ข้อ</div>
+            </div>
+            <div class="card" style="padding:20px 22px;">
+              <div style="font-size:0.82rem;color:var(--ink-500);">ข่าวสารที่โพสต์เพิ่มผ่านระบบ</div>
+              <div style="font-size:2rem;font-weight:800;font-family:var(--font-en);color:var(--ink-950);">${dbNews.length} ข่าว</div>
+              <div style="font-size:0.8rem;color:var(--ink-500);">+ คลังข่าวเดิมบนเว็บ 26 รายการ</div>
+            </div>
+          </div>
+
+          <!-- ADMIN MODULE TABS -->
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+            <div class="coe-tabs" style="margin-bottom:0;">
+              <button type="button" class="coe-tab-btn ${activeTab === 'members' ? 'active' : ''}" data-admtab="members">👥 สมาชิก & สถิติสอบ กว.</button>
+              <button type="button" class="coe-tab-btn ${activeTab === 'questions' ? 'active' : ''}" data-admtab="questions">📝 จัดการคลังข้อสอบ กว.</button>
+              <button type="button" class="coe-tab-btn ${activeTab === 'news' ? 'active' : ''}" data-admtab="news">📰 โพสต์ข่าว & อัปโหลดรูป</button>
+              <button type="button" class="coe-tab-btn ${activeTab === 'admins' ? 'active' : ''}" data-admtab="admins">🔐 สิทธิ์ผู้ดูแลระบบ (${dbAdmins.length})</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="adm-refresh-btn">↻ รีเฟรชข้อมูลล่าสุด</button>
+          </div>
+
+          <div id="admin-tab-body"></div>
+        `;
+
+        root.querySelectorAll('[data-admtab]').forEach((b) => {
+          b.addEventListener('click', () => {
+            activeTab = b.getAttribute('data-admtab');
+            renderDashboard();
+          });
+        });
+
+        document.getElementById('adm-refresh-btn').addEventListener('click', async () => {
+          await fetchAllAdminData();
+          renderDashboard();
+        });
+
+        if (activeTab === 'members') renderMembersTab();
+        if (activeTab === 'questions') renderQuestionsTab();
+        if (activeTab === 'news') renderNewsTab();
+        if (activeTab === 'admins') renderAdminsTab();
+      }
+
+      function renderMembersTab() {
+        const body = document.getElementById('admin-tab-body');
+
+        // Aggregate dept-wide subject accuracy
+        const subAgg = {};
+        dbAttempts.forEach((a) => {
+          const bd = a.subject_breakdown || {};
+          Object.keys(bd).forEach((sId) => {
+            if (!subAgg[sId]) subAgg[sId] = { correct: 0, total: 0 };
+            subAgg[sId].correct += Number(bd[sId].correct || 0);
+            subAgg[sId].total += Number(bd[sId].total || 0);
+          });
+        });
+
+        const attemptByUser = {};
+        dbAttempts.forEach((a) => {
+          if (!attemptByUser[a.user_id]) attemptByUser[a.user_id] = { count: 0, best: 0 };
+          attemptByUser[a.user_id].count += 1;
+          const p = Math.round(Number(a.score_pct) || 0);
+          if (p > attemptByUser[a.user_id].best) attemptByUser[a.user_id].best = p;
+        });
+
+        const filtered = dbMembers.filter((m) => {
+          const okType = memberFilter === 'all' || m.member_type === memberFilter;
+          const hay = [m.full_name, m.email, m.student_id, m.company, m.school_or_org, m.grad_cohort, m.province].join(' ').toLowerCase();
+          const okSearch = !memberSearch || hay.includes(memberSearch.toLowerCase());
+          return okType && okSearch;
+        });
+
+        body.innerHTML = `
+          <div class="card" style="margin-bottom:26px;">
+            <h3 style="font-size:1.18rem;margin-bottom:6px;">📊 วิเคราะห์ความแม่นยำรายวิชาของผู้เข้าสอบทั้งหมด (ใช้เป็นข้อมูลวางแผนจัดติวเสริม)</h3>
+            <p style="font-size:0.88rem;color:var(--ink-500);margin-bottom:18px;">คำนวณจากข้อมูลการทำข้อสอบทั้งหมด ${dbAttempts.length} รอบในฐานข้อมูล</p>
+            <div class="grid-2" style="gap:16px;">
+              ${SUBJECTS.map((s) => {
+                const r = subAgg[s.id] || { correct: 0, total: 0 };
+                const pct = r.total > 0 ? Math.round((r.correct / r.total) * 100) : 0;
+                const col = r.total === 0 ? '#cbd5e1' : (pct >= 60 ? 'var(--emerald-600)' : 'var(--crimson-700)');
+                return `
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+                      <strong>${s.icon} ${s.nameTh}</strong>
+                      <span>${r.total > 0 ? `${pct}% (${r.correct}/${r.total})` : 'ยังไม่มีข้อมูล'}</span>
+                    </div>
+                    <div class="mastery-bar-track">
+                      <div class="mastery-bar-fill" style="width:${pct}%;background:${col};"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:18px;">
+              <div class="filter-tabs" id="adm-mem-filters">
+                <button type="button" class="filter-btn ${memberFilter === 'all' ? 'active' : ''}" data-mf="all">ทั้งหมด (${dbMembers.length})</button>
+                <button type="button" class="filter-btn ${memberFilter === 'student' ? 'active' : ''}" data-mf="student">🎓 นักศึกษา (${dbMembers.filter(m => m.member_type === 'student').length})</button>
+                <button type="button" class="filter-btn ${memberFilter === 'alumni' ? 'active' : ''}" data-mf="alumni">🏆 ศิษย์เก่า (${dbMembers.filter(m => m.member_type === 'alumni').length})</button>
+                <button type="button" class="filter-btn ${memberFilter === 'general' ? 'active' : ''}" data-mf="general">🏫 นักเรียน/ทั่วไป (${dbMembers.filter(m => m.member_type === 'general').length})</button>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <input type="search" id="adm-mem-search" class="search-input" value="${esc(memberSearch)}" placeholder="ค้นหาชื่อ รหัส บริษัท โรงเรียน..." />
+                <button type="button" class="btn btn-crimson btn-sm" id="adm-export-csv">📥 ดาวน์โหลด Excel (.CSV)</button>
+              </div>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table class="credit-table">
+                <thead>
+                  <tr>
+                    <th>ชื่อ - นามสกุล / ติดต่อ</th>
+                    <th>สถานะ</th>
+                    <th>รายละเอียด (รหัสนักศึกษา / ที่ทำงาน / สถาบัน)</th>
+                    <th>ผลฝึกสอบ กว.</th>
+                    <th>วันที่สมัคร</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered.length === 0 ? `
+                    <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--ink-500);">ยังไม่มีรายชื่อสมาชิกในหมวดนี้</td></tr>
+                  ` : filtered.map((m) => {
+                    const st = attemptByUser[m.id] || { count: 0, best: 0 };
+                    let detail = '-';
+                    if (m.member_type === 'student') {
+                      detail = `รหัส ${esc(m.student_id || '-')} • ${esc(m.year_level || '')} • ${esc(m.program_track || '')}`;
+                    } else if (m.member_type === 'alumni') {
+                      detail = `รุ่น ${esc(m.grad_cohort || '-')} • ${esc(m.company || 'ไม่ระบุบริษัท')} ${m.job_title ? `(${esc(m.job_title)})` : ''} • [${esc(m.coe_license_status || '')}]`;
+                    } else {
+                      detail = `${esc(m.school_or_org || '-')} ${m.province ? `(จ.${esc(m.province)})` : ''}`;
+                    }
+                    return `
+                      <tr>
+                        <td>
+                          <strong>${esc(m.full_name)}</strong><br/>
+                          <span style="font-size:0.82rem;color:var(--ink-500);">${esc(m.email)} ${m.phone ? `• ${esc(m.phone)}` : ''}</span>
+                        </td>
+                        <td><span class="tag">${window.IE_AUTH.memberTypeLabel(m.member_type)}</span></td>
+                        <td style="font-size:0.88rem;">${detail}</td>
+                        <td>
+                          ${st.count > 0
+                            ? `<strong style="color:${st.best >= 60 ? 'var(--emerald-700)' : 'var(--crimson-700)'};">สูงสุด ${st.best}%</strong> <span style="font-size:0.82rem;color:var(--ink-500);">(${st.count} รอบ)</span>`
+                            : `<span style="color:var(--ink-400);font-size:0.84rem;">ยังไม่เริ่มสอบ</span>`}
+                        </td>
+                        <td style="font-size:0.84rem;white-space:nowrap;">${new Date(m.created_at).toLocaleDateString('th-TH')}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        body.querySelectorAll('[data-mf]').forEach((b) => {
+          b.addEventListener('click', () => {
+            memberFilter = b.getAttribute('data-mf');
+            renderMembersTab();
+          });
+        });
+
+        document.getElementById('adm-mem-search').addEventListener('input', (e) => {
+          memberSearch = e.target.value;
+          renderMembersTab();
+        });
+
+        document.getElementById('adm-export-csv').addEventListener('click', exportMembersCsv);
+      }
+
+      function renderQuestionsTab() {
+        const body = document.getElementById('admin-tab-body');
+        body.innerHTML = `
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <span class="eyebrow">เพิ่มข้อสอบ กว. ข้อใหม่</span>
+              <h3 style="margin-bottom:14px;">เพิ่มโจทย์เข้าสู่คลังข้อสอบออนไลน์ทันที</h3>
+              <div id="q-form-alert" style="display:none;padding:12px;border-radius:10px;margin-bottom:14px;font-weight:600;font-size:0.88rem;"></div>
+              <form id="add-q-form" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="grid-2" style="gap:12px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">หมวดวิชา *</label>
+                    <select id="nq-subject" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                      ${SUBJECTS.map((s) => `<option value="${s.id}">${s.icon} ${s.nameTh}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">รหัสข้อ (ไม่บังคับ)</label>
+                    <input type="text" id="nq-code" class="search-input" style="width:100%;min-width:0;" placeholder="เช่น WS-08" />
+                  </div>
+                </div>
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">โจทย์คำถาม *</label>
+                  <textarea id="nq-question" rows="3" required class="search-input" style="width:100%;min-width:0;"></textarea>
+                </div>
+                <div class="grid-2" style="gap:10px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:3px;">ตัวเลือก (ก) *</label>
+                    <input type="text" id="nq-c0" required class="search-input" style="width:100%;min-width:0;" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:3px;">ตัวเลือก (ข) *</label>
+                    <input type="text" id="nq-c1" required class="search-input" style="width:100%;min-width:0;" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:3px;">ตัวเลือก (ค) *</label>
+                    <input type="text" id="nq-c2" required class="search-input" style="width:100%;min-width:0;" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:3px;">ตัวเลือก (ง) *</label>
+                    <input type="text" id="nq-c3" required class="search-input" style="width:100%;min-width:0;" />
+                  </div>
+                </div>
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">ข้อที่เป็นคำตอบที่ถูกต้อง *</label>
+                  <select id="nq-ans" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                    <option value="0">ข้อ (ก)</option>
+                    <option value="1">ข้อ (ข)</option>
+                    <option value="2">ข้อ (ค)</option>
+                    <option value="3">ข้อ (ง)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">สูตรคำนวณ / หลักการสำคัญ</label>
+                  <input type="text" id="nq-formula" class="search-input" style="width:100%;min-width:0;" placeholder="เช่น EOQ = √(2DS / H)" />
+                </div>
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">คำอธิบายวิธีคิดเฉลย *</label>
+                  <textarea id="nq-explain" rows="2" required class="search-input" style="width:100%;min-width:0;"></textarea>
+                </div>
+                <button type="submit" id="nq-submit" class="btn btn-crimson">บันทึกเพิ่มเข้าคลังข้อสอบ →</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom:6px;">ข้อสอบที่เพิ่มผ่านระบบ Admin (${dbCustomQ.length} ข้อ)</h3>
+              <p style="font-size:0.86rem;color:var(--ink-500);margin-bottom:16px;">ทำงานร่วมกับคลังข้อสอบมาตรฐานในระบบอีก ${BASE_Q.length} ข้อ (รวม ${BASE_Q.length + dbCustomQ.length} ข้อ)</p>
+              ${dbCustomQ.length === 0 ? `
+                <div style="padding:28px;text-align:center;background:var(--bg-canvas);border-radius:12px;color:var(--ink-500);font-size:0.9rem;">
+                  ยังไม่มีข้อสอบที่เพิ่มใหม่ (ระบบกำลังใช้คลังมาตรฐาน ${BASE_Q.length} ข้อ) สามารถเพิ่มข้อที่ ${BASE_Q.length + 1} จากฟอร์มด้านซ้ายได้เลยครับ
+                </div>
+              ` : `
+                <div style="display:flex;flex-direction:column;gap:12px;max-height:560px;overflow-y:auto;">
+                  ${dbCustomQ.map((q) => `
+                    <div style="padding:14px;border:1px solid var(--border-light);border-radius:12px;background:var(--bg-canvas);">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                        <span class="tag">${esc(q.code || ('DB-' + q.id))} • ${esc(q.subject)}</span>
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:0.76rem;color:#dc2626;" data-del-q="${q.id}">ลบข้อนี้</button>
+                      </div>
+                      <div style="font-weight:600;font-size:0.92rem;margin-bottom:4px;">${esc(q.question)}</div>
+                      <div style="font-size:0.82rem;color:var(--emerald-700);">เฉลย: (${['ก','ข','ค','ง'][q.answer_index]}) ${esc((q.choices || [])[q.answer_index] || '')}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('add-q-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const sb = window.IE_AUTH.getClient();
+          const u = window.IE_AUTH.getUser();
+          const btn = document.getElementById('nq-submit');
+          const al = document.getElementById('q-form-alert');
+          btn.disabled = true;
+
+          const payload = {
+            code: document.getElementById('nq-code').value.trim() || null,
+            subject: document.getElementById('nq-subject').value,
+            question: document.getElementById('nq-question').value.trim(),
+            choices: [
+              document.getElementById('nq-c0').value.trim(),
+              document.getElementById('nq-c1').value.trim(),
+              document.getElementById('nq-c2').value.trim(),
+              document.getElementById('nq-c3').value.trim()
+            ],
+            answer_index: Number(document.getElementById('nq-ans').value),
+            formula: document.getElementById('nq-formula').value.trim() || null,
+            explanation: document.getElementById('nq-explain').value.trim(),
+            is_active: true,
+            created_by: u ? u.id : null
+          };
+
+          const { error } = await sb.from('coe_custom_questions').insert(payload);
+          btn.disabled = false;
+          if (error) {
+            al.style.display = 'block';
+            al.style.background = '#fef2f2';
+            al.style.color = '#dc2626';
+            al.textContent = 'บันทึกไม่สำเร็จ: ' + error.message;
+            return;
+          }
+          await fetchAllAdminData();
+          renderDashboard();
+        });
+
+        body.querySelectorAll('[data-del-q]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!confirm('ยืนยันการลบข้อสอบข้อนี้หรือไม่?')) return;
+            const id = Number(b.getAttribute('data-del-q'));
+            await window.IE_AUTH.getClient().from('coe_custom_questions').delete().eq('id', id);
+            await fetchAllAdminData();
+            renderDashboard();
+          });
+        });
+      }
+
+      function renderNewsTab() {
+        const body = document.getElementById('admin-tab-body');
+        const todayTh = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+
+        body.innerHTML = `
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <span class="eyebrow">เผยแพร่ข่าวสารและกิจกรรมใหม่</span>
+              <h3 style="margin-bottom:14px;">โพสต์ข่าวพร้อมรูปภาพขึ้นหน้าเว็บไซต์ทันที</h3>
+              <div id="news-form-alert" style="display:none;padding:12px;border-radius:10px;margin-bottom:14px;font-weight:600;font-size:0.88rem;"></div>
+              <form id="add-news-form" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="grid-2" style="gap:12px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">หมวดหมู่ข่าว/กิจกรรม *</label>
+                    <select id="nn-cat" class="search-input" style="width:100%;min-width:0;background:#fff;">
+                      <option value="awards">รางวัล ใบ กว. & ความภูมิใจ</option>
+                      <option value="coop">สหกิจศึกษา & ดูงานโรงงาน</option>
+                      <option value="academic">วิชาการ & ทดสอบฝีมือแรงงาน</option>
+                      <option value="service">บริการวิชาการ & ชุมชน</option>
+                      <option value="student">กิจกรรมนักศึกษา & บัณฑิต</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">วันที่แสดงบนข่าว *</label>
+                    <input type="text" id="nn-date" required class="search-input" style="width:100%;min-width:0;" value="${esc(todayTh)}" />
+                  </div>
+                </div>
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">หัวข้อข่าว (ภาษาไทย) *</label>
+                  <input type="text" id="nn-title-th" required class="search-input" style="width:100%;min-width:0;" placeholder="ระบุหัวข้อข่าวหรือกิจกรรม..." />
+                </div>
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">รายละเอียดเนื้อหาข่าว *</label>
+                  <textarea id="nn-sum-th" rows="4" required class="search-input" style="width:100%;min-width:0;" placeholder="รายละเอียดกิจกรรม สถานที่ ผู้เข้าร่วม..."></textarea>
+                </div>
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">อัปโหลดรูปภาพประกอบ (เลือกได้หลายรูปพร้อมกัน สูงสุด 5 รูป)</label>
+                  <input type="file" id="nn-files" accept="image/jpeg,image/png,image/webp" multiple class="search-input" style="width:100%;min-width:0;background:#fff;" />
+                </div>
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.85rem;margin-bottom:4px;">ลิงก์โพสต์ Facebook ต้นฉบับ (ไม่บังคับ)</label>
+                  <input type="url" id="nn-url" class="search-input" style="width:100%;min-width:0;" placeholder="https://www.facebook.com/ie.ksu/posts/..." />
+                </div>
+                <button type="submit" id="nn-submit" class="btn btn-crimson">🚀 เผยแพร่ข่าวขึ้นหน้าเว็บไซต์ทันที</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom:6px;">ข่าวที่เผยแพร่ผ่านระบบ Admin (${dbNews.length} รายการ)</h3>
+              <p style="font-size:0.86rem;color:var(--ink-500);margin-bottom:16px;">แสดงอยู่บนสุดของหน้าแรกและหน้าข่าวสาร & กิจกรรมโดยอัตโนมัติ</p>
+              ${dbNews.length === 0 ? `
+                <div style="padding:28px;text-align:center;background:var(--bg-canvas);border-radius:12px;color:var(--ink-500);font-size:0.9rem;">
+                  ยังไม่มีข่าวใหม่ที่โพสต์จากหน้านี้ (ข่าวที่โพสต์จากฟอร์มด้านซ้ายจะไปแสดงบนสุดเหนือคลังข่าวเดิม 26 รายการทันทีครับ)
+                </div>
+              ` : `
+                <div style="display:flex;flex-direction:column;gap:12px;max-height:560px;overflow-y:auto;">
+                  ${dbNews.map((n) => `
+                    <div style="display:flex;gap:12px;padding:12px;border:1px solid var(--border-light);border-radius:12px;background:var(--bg-canvas);align-items:center;">
+                      <img src="${esc((n.images && n.images[0]) || 'assets/images/brand/hero.jpg')}" alt="" style="width:72px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
+                      <div style="flex:1;min-width:0;">
+                        <div style="font-size:0.78rem;color:var(--crimson-700);font-weight:600;">${esc(n.date_label)}</div>
+                        <div style="font-weight:700;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(n.title_th)}</div>
+                      </div>
+                      <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;padding:5px 10px;font-size:0.76rem;" data-del-news="${n.id}">ลบ</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('add-news-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const sb = window.IE_AUTH.getClient();
+          const u = window.IE_AUTH.getUser();
+          const btn = document.getElementById('nn-submit');
+          const al = document.getElementById('news-form-alert');
+          btn.disabled = true;
+          btn.textContent = 'กำลังอัปโหลดรูปภาพและบันทึกข่าว...';
+
+          const files = Array.from(document.getElementById('nn-files').files || []).slice(0, 5);
+          const uploadedUrls = [];
+
+          for (let i = 0; i < files.length; i++) {
+            const f = files[i];
+            const ext = (f.name.split('.').pop() || 'jpg').toLowerCase();
+            const safePath = `news/${Date.now()}-${i + 1}.${ext}`;
+            const up = await sb.storage.from('portal-media').upload(safePath, f, { upsert: true });
+            if (up.error) {
+              btn.disabled = false;
+              btn.textContent = '🚀 เผยแพร่ข่าวขึ้นหน้าเว็บไซต์ทันที';
+              al.style.display = 'block';
+              al.style.background = '#fef2f2';
+              al.style.color = '#dc2626';
+              al.textContent = 'อัปโหลดรูปไม่สำเร็จ: ' + up.error.message;
+              return;
+            }
+            const pub = sb.storage.from('portal-media').getPublicUrl(safePath);
+            if (pub && pub.data && pub.data.publicUrl) {
+              uploadedUrls.push(pub.data.publicUrl);
+            }
+          }
+
+          const payload = {
+            date_label: document.getElementById('nn-date').value.trim(),
+            category: document.getElementById('nn-cat').value,
+            title_th: document.getElementById('nn-title-th').value.trim(),
+            summary_th: document.getElementById('nn-sum-th').value.trim(),
+            post_url: document.getElementById('nn-url').value.trim() || null,
+            images: uploadedUrls,
+            is_published: true,
+            created_by: u ? u.id : null
+          };
+
+          const { error } = await sb.from('portal_news').insert(payload);
+          btn.disabled = false;
+          btn.textContent = '🚀 เผยแพร่ข่าวขึ้นหน้าเว็บไซต์ทันที';
+          if (error) {
+            al.style.display = 'block';
+            al.style.background = '#fef2f2';
+            al.style.color = '#dc2626';
+            al.textContent = 'บันทึกข่าวไม่สำเร็จ: ' + error.message;
+            return;
+          }
+          await fetchAllAdminData();
+          renderDashboard();
+        });
+
+        body.querySelectorAll('[data-del-news]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!confirm('ยืนยันการลบข่าวรายการนี้หรือไม่?')) return;
+            const id = Number(b.getAttribute('data-del-news'));
+            await window.IE_AUTH.getClient().from('portal_news').delete().eq('id', id);
+            await fetchAllAdminData();
+            renderDashboard();
+          });
+        });
+      }
+
+      function renderAdminsTab() {
+        const body = document.getElementById('admin-tab-body');
+        const myEmail = ((window.IE_AUTH.getUser() && window.IE_AUTH.getUser().email) || '').toLowerCase();
+
+        body.innerHTML = `
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <span class="eyebrow">เพิ่มผู้ดูแลระบบร่วม</span>
+              <h3 style="margin-bottom:10px;">อนุญาตอีเมลคณาจารย์เข้าจัดการหลังบ้าน</h3>
+              <p style="font-size:0.88rem;color:var(--ink-600);margin-bottom:16px;">
+                เมื่อเพิ่มอีเมลลงในรายการแล้ว อาจารย์เจ้าของอีเมลสามารถเข้ามาที่ <code>www.ieksu.org/admin</code> แล้วกดแท็บ "ตั้งรหัสผ่านครั้งแรก" เพื่อเข้าใช้งานได้ทันที
+              </p>
+              <form id="add-admin-form" style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.86rem;margin-bottom:4px;">อีเมลผู้ดูแลระบบใหม่ *</label>
+                  <input type="email" id="na-email" required class="search-input" style="width:100%;min-width:0;" placeholder="เช่น amin.la@ksu.ac.th" />
+                </div>
+                <div>
+                  <label style="display:block;font-weight:600;font-size:0.86rem;margin-bottom:4px;">หมายเหตุ / ชื่ออาจารย์</label>
+                  <input type="text" id="na-note" class="search-input" style="width:100%;min-width:0;" placeholder="เช่น ประธานหลักสูตร IE" />
+                </div>
+                <button type="submit" class="btn btn-crimson">เพิ่มสิทธิ์ Admin →</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-bottom:14px;">รายชื่ออีเมลที่มีสิทธิ์ Admin (${dbAdmins.length} บัญชี)</h3>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                ${dbAdmins.map((a) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--bg-canvas);border:1px solid var(--border-light);border-radius:12px;">
+                    <div>
+                      <strong>${esc(a.email)}</strong>
+                      ${a.note ? `<div style="font-size:0.82rem;color:var(--ink-500);">${esc(a.note)}</div>` : ''}
+                    </div>
+                    ${a.email === myEmail
+                      ? `<span class="tag tag-emerald">บัญชีของคุณ</span>`
+                      : `<button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;padding:4px 10px;font-size:0.76rem;" data-del-adm="${esc(a.email)}">ถอนสิทธิ์</button>`}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('add-admin-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('na-email').value.trim().toLowerCase();
+          const note = document.getElementById('na-note').value.trim() || null;
+          await window.IE_AUTH.getClient().from('admin_emails').upsert({ email, note });
+          await fetchAllAdminData();
+          renderDashboard();
+        });
+
+        body.querySelectorAll('[data-del-adm]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const em = b.getAttribute('data-del-adm');
+            if (!confirm(`ยืนยันการถอนสิทธิ์ Admin ของ ${em} หรือไม่?`)) return;
+            await window.IE_AUTH.getClient().from('admin_emails').delete().eq('email', em);
+            await fetchAllAdminData();
+            renderDashboard();
+          });
+        });
+      }
+
+      async function bootAdmin() {
+        if (!window.IE_AUTH) return;
+        await window.IE_AUTH.ready();
+
+        const handleState = async () => {
+          const u = window.IE_AUTH.getUser();
+          const adm = window.IE_AUTH.isAdmin();
+          if (u && adm) {
+            await fetchAllAdminData();
+            renderDashboard();
+          } else {
+            renderAuthGate('login');
+          }
+        };
+
+        await handleState();
+        window.IE_AUTH.onChange(() => {
+          handleState();
+        });
+      }
+
+      bootAdmin();
+    })();
+  </script>
+</body>
+</html>

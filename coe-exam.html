@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบฝึกทำข้อสอบใบ กว. วิศวกรรมอุตสาหการ | IE KSU มหาวิทยาลัยกาฬสินธุ์</title>
-  <meta name="description" content="ระบบฝึกทำข้อสอบจำลองเพื่อขอรับใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม (ระดับภาคีวิศวกร) สาขาวิศวกรรมอุตสาหการ พร้อมสูตรคำนวณ เฉลยละเอียด และวิเคราะห์จุดแข็งรายวิชา โดย IE KSU" />
+  <meta name="description" content="ระบบฝึกทำข้อสอบจำลองเพื่อขอรับใบอนุญาตประกอบวิชาชีพวิศวกรรมควบคุม (ระดับภาคีวิศวกร) สาขาวิศวกรรมอุตสาหการ พร้อมสูตรคำนวณ เฉลยละเอียด และบันทึกสถิติรายวิชา โดย IE KSU" />
   <link rel="icon" href="assets/images/brand/ie-icon.png" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=6" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=7" />
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -23,15 +23,18 @@
             data-en="COE Associate Engineer License Mock Exam Simulator (IE)">
           ระบบฝึกทำข้อสอบจำลองใบอนุญาต กว. (วิศวกรรมอุตสาหการ)
         </h1>
-        <p data-th="เตรียมความพร้อมสู่วิศวกรวิชาชีพสำหรับนักศึกษาและศิษย์เก่า IE-KSU ครอบคลุมทั้งหมวดพื้นฐานวิศวกรรมและหมวดวิชาเฉพาะวิศวกรรมอุตสาหการ (เกณฑ์ผ่านสภาวิศวกร ≥ 60%) พร้อมสูตรคำนวณ เฉลยละเอียดทุกข้อ และระบบวิเคราะห์ความแม่นยำรายวิชา"
-           data-en="Interactive exam simulator aligned with the Council of Engineers Thailand syllabus (60% passing standard), featuring instant formula explanations, timed mock tests, and subject mastery analytics.">
-          เตรียมความพร้อมสู่วิศวกรวิชาชีพสำหรับนักศึกษาและศิษย์เก่า IE-KSU ครอบคลุมทั้งหมวดพื้นฐานวิศวกรรมและหมวดวิชาเฉพาะวิศวกรรมอุตสาหการ (เกณฑ์ผ่านสภาวิศวกร ≥ 60%) พร้อมสูตรคำนวณ เฉลยละเอียดทุกข้อ และระบบวิเคราะห์ความแม่นยำรายวิชา
+        <p data-th="เตรียมความพร้อมสู่วิศวกรวิชาชีพสำหรับนักศึกษา ศิษย์เก่า และผู้สนใจทั่วไป ครอบคลุมหมวดพื้นฐานวิศวกรรมและวิชาเฉพาะ IE (เกณฑ์ผ่านสภาวิศวกร ≥ 60%) ทดลองทำฟรีได้ 5 ข้อ หรือเข้าสู่ระบบสมาชิกเพื่อปลดล็อกคลังข้อสอบเต็มและบันทึกสถิติวิเคราะห์จุดอ่อนรายวิชาออนไลน์"
+           data-en="Interactive exam simulator aligned with the Council of Engineers Thailand syllabus (60% passing standard). Try 5 questions free or sign in as an IE-KSU member for full access and cloud mastery analytics.">
+          เตรียมความพร้อมสู่วิศวกรวิชาชีพสำหรับนักศึกษา ศิษย์เก่า และผู้สนใจทั่วไป ครอบคลุมหมวดพื้นฐานวิศวกรรมและวิชาเฉพาะ IE (เกณฑ์ผ่านสภาวิศวกร ≥ 60%) ทดลองทำฟรีได้ 5 ข้อ หรือเข้าสู่ระบบสมาชิกเพื่อปลดล็อกคลังข้อสอบเต็มและบันทึกสถิติวิเคราะห์จุดอ่อนรายวิชาออนไลน์
         </p>
       </div>
     </section>
 
-    <section class="section" style="padding-top:48px;">
+    <section class="section" style="padding-top:42px;">
       <div class="container">
+        <!-- แถบสถานะสมาชิก / ปุ่มลงทะเบียน -->
+        <div id="coe-member-banner" style="margin-bottom:22px;"></div>
+
         <!-- แท็บเมนูหลักของระบบติวสอบ กว. -->
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
           <div class="coe-tabs" role="tablist">
@@ -47,51 +50,142 @@
              data-th="เว็บไซต์สภาวิศวกร (coe.or.th) ↗" data-en="Council of Engineers (coe.or.th) ↗">เว็บไซต์สภาวิศวกร (coe.or.th) ↗</a>
         </div>
 
-        <!-- VIEW 1: EXAM SIMULATOR -->
         <div id="coe-view-simulator"></div>
-
-        <!-- VIEW 2: FORMULA SHEET -->
         <div id="coe-view-formulas" style="display:none;"></div>
-
-        <!-- VIEW 3: PERSONAL ANALYTICS -->
         <div id="coe-view-stats" style="display:none;"></div>
       </div>
     </section>
   </main>
 
   <div id="site-footer-mount"></div>
-  <script src="assets/js/site-data.js?v=6"></script>
-  <script src="assets/js/coe-questions.js?v=6"></script>
-  <script src="assets/js/app.js?v=6"></script>
+  <script src="assets/js/site-data.js?v=7"></script>
+  <script src="assets/js/coe-questions.js?v=7"></script>
+  <script src="assets/js/supabase-client.js?v=7"></script>
+  <script src="assets/js/app.js?v=7"></script>
   <script>
     (function () {
       const SUBJECTS = window.IE_COE_SUBJECTS || [];
-      const QUESTIONS = window.IE_COE_QUESTIONS || [];
+      const BASE_QUESTIONS = (window.IE_COE_QUESTIONS || []).slice();
       const FORMULAS = window.IE_COE_FORMULAS || [];
-      const STATS_KEY = 'ie_ksu_coe_stats_v1';
       const LETTERS = ['ก', 'ข', 'ค', 'ง'];
 
+      let allQuestions = BASE_QUESTIONS.slice();
+      let cloudAttempts = [];
       let activeView = 'simulator';
       let setupMode = 'practice'; // 'practice' | 'timed'
       let selectedSubject = 'all';
-      let selectedCount = 20;
-
-      // Active quiz session state
+      let selectedCount = 5; // Default 5 for guest, upgrades to 20 when logged in
       let session = null;
       let timerInterval = null;
 
-      function loadStats() {
-        try {
-          const raw = localStorage.getItem(STATS_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (e) {}
-        return { attempts: 0, bestPct: 0, history: [], bySubject: {} };
+      function isMember() {
+        return Boolean(window.IE_AUTH && window.IE_AUTH.getUser());
       }
 
-      function saveStats(st) {
-        try {
-          localStorage.setItem(STATS_KEY, JSON.stringify(st));
-        } catch (e) {}
+      async function loadCloudData() {
+        if (!window.IE_AUTH) return;
+        await window.IE_AUTH.ready();
+        const sb = window.IE_AUTH.getClient();
+        if (!sb) return;
+
+        // 1. Load custom questions added via Admin Dashboard
+        const qRes = await sb
+          .from('coe_custom_questions')
+          .select('*')
+          .eq('is_active', true)
+          .order('id', { ascending: true });
+
+        if (qRes && Array.isArray(qRes.data)) {
+          const extras = qRes.data.map((r) => ({
+            id: r.code || ('DB-' + r.id),
+            subject: r.subject,
+            question: r.question,
+            choices: Array.isArray(r.choices) ? r.choices : [],
+            answerIndex: Number(r.answer_index),
+            formula: r.formula || '',
+            explanation: r.explanation || ''
+          }));
+          allQuestions = BASE_QUESTIONS.concat(extras);
+        }
+
+        // 2. Load member's cloud exam attempts
+        const u = window.IE_AUTH.getUser();
+        if (u) {
+          if (selectedCount === 5) selectedCount = 20;
+          const attRes = await sb
+            .from('coe_exam_attempts')
+            .select('*')
+            .eq('user_id', u.id)
+            .order('created_at', { ascending: false })
+            .limit(50);
+          cloudAttempts = (attRes && attRes.data) ? attRes.data : [];
+        } else {
+          cloudAttempts = [];
+          selectedCount = 5;
+          setupMode = 'practice';
+        }
+
+        renderMemberBanner();
+        if (activeView === 'simulator' && !session) renderSimulator();
+        if (activeView === 'stats') renderStats();
+      }
+
+      function renderMemberBanner() {
+        const el = document.getElementById('coe-member-banner');
+        if (!el) return;
+        const u = window.IE_AUTH && window.IE_AUTH.getUser();
+        const p = window.IE_AUTH && window.IE_AUTH.getProfile();
+        const adm = window.IE_AUTH && window.IE_AUTH.isAdmin();
+
+        if (u) {
+          const typeLabel = window.IE_AUTH.memberTypeLabel(p && p.member_type);
+          el.innerHTML = `
+            <div class="card" style="padding:16px 22px;background:var(--emerald-50);border-color:rgba(5,150,105,0.28);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <span class="tag tag-emerald">✓ สมาชิกเข้าสู่ระบบแล้ว</span>
+                <strong style="color:var(--ink-950);">${(p && p.full_name) || u.email}</strong>
+                <span style="font-size:0.86rem;color:var(--ink-600);">(${typeLabel} • ปลดล็อกข้อสอบครบ ${allQuestions.length} ข้อ & บันทึกสถิติคลาวด์อัตโนมัติ)</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${adm ? `<a href="admin.html" class="btn btn-primary btn-sm">⚙️ หน้าจัดการ Admin</a>` : ''}
+                <button type="button" class="btn btn-outline btn-sm" onclick="window.openAuthModal()">ข้อมูลบัญชี</button>
+              </div>
+            </div>
+          `;
+        } else {
+          el.innerHTML = `
+            <div class="card" style="padding:18px 24px;background:linear-gradient(135deg,#fff 0%,var(--crimson-50) 100%);border:1.5px solid rgba(143,24,44,0.22);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+              <div>
+                <span class="tag tag-gold" style="margin-bottom:4px;display:inline-block;">🎁 โหมดผู้เยี่ยมชม (ทดลองทำฟรี 5 ข้อ)</span>
+                <div style="font-size:0.93rem;color:var(--ink-800);margin-top:4px;">
+                  <strong>ลงทะเบียนสมาชิกฟรี (15 วินาที)</strong> เพื่อปลดล็อกชุดข้อสอบเต็ม <strong>${allQuestions.length} ข้อ</strong>, โหมดจับเวลาเสมือนสอบจริง และบันทึกกราฟวิเคราะห์จุดอ่อนรายวิชาไว้ดูต่อเนื่องทุกเครื่อง
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-crimson btn-sm" onclick="window.openAuthModal({ tab: 'register', reason: 'สมัครสมาชิกฟรีเพื่อปลดล็อกข้อสอบครบทุกชุดและบันทึกประวัติคะแนนของคุณ' })">
+                  ✨ สมัครสมาชิก / เข้าสู่ระบบ
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function requireMemberFor(reason, afterLogin) {
+        if (isMember()) {
+          afterLogin();
+          return;
+        }
+        if (window.openAuthModal) {
+          window.openAuthModal({
+            tab: 'register',
+            reason: reason,
+            onSuccess: async () => {
+              await loadCloudData();
+              afterLogin();
+            }
+          });
+        }
       }
 
       function shuffle(arr) {
@@ -122,30 +216,37 @@
         return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
       }
 
-      // Start a new quiz session
       window.startCoeSession = function (overrideSubject, overrideMode) {
         stopTimer();
         if (overrideSubject) selectedSubject = overrideSubject;
         if (overrideMode) setupMode = overrideMode;
 
+        const member = isMember();
+        if (!member && (setupMode === 'timed' || selectedCount > 5)) {
+          requireMemberFor('ลงทะเบียนสมาชิกฟรีเพื่อทำข้อสอบชุดเต็มหรือโหมดจับเวลาสอบจริง', () => {
+            window.startCoeSession(overrideSubject, overrideMode);
+          });
+          return;
+        }
+
         let pool = selectedSubject === 'all'
-          ? QUESTIONS.slice()
-          : QUESTIONS.filter((q) => q.subject === selectedSubject);
+          ? allQuestions.slice()
+          : allQuestions.filter((q) => q.subject === selectedSubject);
 
         pool = shuffle(pool);
-        const limit = selectedSubject === 'all' ? Math.min(selectedCount, pool.length) : Math.min(selectedCount, pool.length);
-        const items = pool.slice(0, limit);
-
-        const durationSec = setupMode === 'timed' ? items.length * 90 : 0; // 1.5 min per question
+        const effectiveCount = member ? selectedCount : Math.min(5, pool.length);
+        const items = pool.slice(0, Math.min(effectiveCount, pool.length));
+        const durationSec = setupMode === 'timed' ? items.length * 90 : 0;
 
         session = {
+          isGuestPreview: !member,
           mode: setupMode,
           subject: selectedSubject,
           items: items,
           currentIndex: 0,
-          answers: {}, // idx -> choiceIdx
-          revealed: {}, // idx -> true (for practice mode)
-          flagged: {}, // idx -> bool
+          answers: {},
+          revealed: {},
+          flagged: {},
           finished: false,
           remainingSec: durationSec,
           startedAt: Date.now()
@@ -183,13 +284,6 @@
         session.answers[qIdx] = choiceIdx;
         if (session.mode === 'practice') {
           session.revealed[qIdx] = true;
-          // Record per-question mastery immediately in practice mode too
-          const q = session.items[qIdx];
-          const st = loadStats();
-          if (!st.bySubject[q.subject]) st.bySubject[q.subject] = { correct: 0, total: 0 };
-          st.bySubject[q.subject].total += 1;
-          if (choiceIdx === q.answerIndex) st.bySubject[q.subject].correct += 1;
-          saveStats(st);
         }
         renderSimulator();
       };
@@ -206,61 +300,82 @@
         renderSimulator();
       };
 
-      window.finishCoeSession = function () {
+      window.finishCoeSession = async function () {
         if (!session || session.finished) return;
         stopTimer();
         session.finished = true;
 
         let correct = 0;
-        const st = loadStats();
-
+        const breakdown = {};
         session.items.forEach((q, i) => {
-          const ans = session.answers[i];
-          const isRight = ans === q.answerIndex;
+          const isRight = session.answers[i] === q.answerIndex;
           if (isRight) correct += 1;
-
-          // Only record subject stats here if timed mode (practice mode recorded on click)
-          if (session.mode === 'timed') {
-            if (!st.bySubject[q.subject]) st.bySubject[q.subject] = { correct: 0, total: 0 };
-            st.bySubject[q.subject].total += 1;
-            if (isRight) st.bySubject[q.subject].correct += 1;
-          }
+          if (!breakdown[q.subject]) breakdown[q.subject] = { correct: 0, total: 0 };
+          breakdown[q.subject].total += 1;
+          if (isRight) breakdown[q.subject].correct += 1;
         });
 
         const pct = Math.round((correct / session.items.length) * 100);
-        st.attempts += 1;
-        if (pct > st.bestPct) st.bestPct = pct;
-        st.history.unshift({
-          date: new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-          mode: session.mode,
-          subject: session.subject,
-          correct: correct,
-          total: session.items.length,
-          pct: pct
-        });
-        st.history = st.history.slice(0, 15);
-        saveStats(st);
+        const passed = pct >= 60;
+        const elapsedSec = Math.max(1, Math.round((Date.now() - session.startedAt) / 1000));
+        session.score = { correct, total: session.items.length, pct, passed };
 
-        session.score = { correct, total: session.items.length, pct, passed: pct >= 60 };
+        // บันทึกประวัติลง Supabase Cloud หากเป็นสมาชิก
+        if (isMember() && window.IE_AUTH.getClient()) {
+          const u = window.IE_AUTH.getUser();
+          const sb = window.IE_AUTH.getClient();
+          const payload = {
+            user_id: u.id,
+            exam_mode: session.mode,
+            subject_filter: session.subject,
+            score_correct: correct,
+            total_questions: session.items.length,
+            score_pct: pct,
+            passed: passed,
+            duration_seconds: elapsedSec,
+            subject_breakdown: breakdown
+          };
+          const { data } = await sb.from('coe_exam_attempts').insert(payload).select('*').maybeSingle();
+          if (data) cloudAttempts.unshift(data);
+        }
+
         renderSimulator();
         window.scrollTo({ top: 180, behavior: 'smooth' });
       };
 
+      function computeAggregatedStats() {
+        const attempts = cloudAttempts.length;
+        let bestPct = 0;
+        const bySubject = {};
+        cloudAttempts.forEach((a) => {
+          const p = Math.round(Number(a.score_pct) || 0);
+          if (p > bestPct) bestPct = p;
+          const bd = a.subject_breakdown || {};
+          Object.keys(bd).forEach((subId) => {
+            if (!bySubject[subId]) bySubject[subId] = { correct: 0, total: 0 };
+            bySubject[subId].correct += Number(bd[subId].correct || 0);
+            bySubject[subId].total += Number(bd[subId].total || 0);
+          });
+        });
+        return { attempts, bestPct, bySubject };
+      }
+
       function renderSetupScreen() {
         const mount = document.getElementById('coe-view-simulator');
-        const st = loadStats();
+        const member = isMember();
+        const st = computeAggregatedStats();
 
         mount.innerHTML = `
           <div class="card" style="margin-bottom:26px;padding:28px 32px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:22px;">
               <div>
                 <span class="eyebrow">STEP 1 • เลือกรูปแบบการฝึกสอบ</span>
-                <h2 style="font-size:1.45rem;margin-bottom:4px;">ตั้งค่าชุดข้อสอบจำลองภาคีวิศวกร (คลังข้อสอบ ${QUESTIONS.length} ข้อ)</h2>
+                <h2 style="font-size:1.45rem;margin-bottom:4px;">ตั้งค่าชุดข้อสอบจำลองภาคีวิศวกร (คลังข้อสอบ ${allQuestions.length} ข้อ)</h2>
                 <p style="margin:0;color:var(--ink-600);font-size:0.95rem;">เกณฑ์ผ่านมาตรฐานสภาวิศวกร: ต้องได้คะแนนไม่น้อยกว่าร้อยละ 60 (60%)</p>
               </div>
-              ${st.attempts > 0 ? `
+              ${member && st.attempts > 0 ? `
                 <div style="background:var(--bg-canvas);border:1px solid var(--border-light);border-radius:14px;padding:10px 18px;text-align:right;">
-                  <div style="font-size:0.78rem;color:var(--ink-500);">สถิติสูงสุดของคุณ</div>
+                  <div style="font-size:0.78rem;color:var(--ink-500);">คะแนนสูงสุดในบัญชีคุณ</div>
                   <strong style="font-size:1.25rem;color:${st.bestPct >= 60 ? 'var(--emerald-700)' : 'var(--crimson-700)'};">${st.bestPct}%</strong>
                   <span style="font-size:0.8rem;color:var(--ink-500);">(${st.attempts} รอบ)</span>
                 </div>
@@ -279,12 +394,15 @@
               </button>
 
               <button type="button" class="mode-card ${setupMode === 'timed' ? 'selected' : ''}" data-mode="timed">
-                <div style="font-size:1.5rem;margin-bottom:6px;">⏱️</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span style="font-size:1.5rem;">⏱️</span>
+                  ${!member ? `<span class="tag tag-gold">🔒 สำหรับสมาชิก</span>` : ''}
+                </div>
                 <strong style="font-family:var(--font-heading);font-size:1.08rem;color:var(--ink-950);display:block;margin-bottom:4px;">
                   โหมดจำลองสอบจริงจับเวลา (Timed Mock Exam)
                 </strong>
                 <span style="font-size:0.88rem;color:var(--ink-600);">
-                  จำลองบรรยากาศห้องสอบสภาวิศวกร มีเวลานับถอยหลัง ปักธงข้อไม่มั่นใจ และประเมินผลผ่าน/ไม่ผ่านที่เกณฑ์ 60%
+                  จำลองบรรยากาศห้องสอบสภาวิศวกร มีเวลานับถอยหลัง ปักธงข้อไม่มั่นใจ และบันทึกผลคะแนนเข้าฐานข้อมูล
                 </span>
               </button>
             </div>
@@ -295,11 +413,11 @@
                 <span style="font-size:1.4rem;">🏆</span>
                 <div>
                   <strong style="display:block;font-family:var(--font-heading);font-size:0.92rem;color:var(--ink-950);">สุ่มรวมทุกหมวดวิชา (Full Mix)</strong>
-                  <span style="font-size:0.78rem;color:var(--ink-500);">คลังรวม ${QUESTIONS.length} ข้อ (พื้นฐาน + วิชาเฉพาะ IE)</span>
+                  <span style="font-size:0.78rem;color:var(--ink-500);">คลังรวม ${allQuestions.length} ข้อ (พื้นฐาน + วิชาเฉพาะ IE)</span>
                 </div>
               </button>
               ${SUBJECTS.map((s) => {
-                const cnt = QUESTIONS.filter((q) => q.subject === s.id).length;
+                const cnt = allQuestions.filter((q) => q.subject === s.id).length;
                 return `
                   <button type="button" class="subject-pick-item ${selectedSubject === s.id ? 'selected' : ''}" data-sub="${s.id}">
                     <span style="font-size:1.4rem;">${s.icon}</span>
@@ -313,17 +431,20 @@
             </div>
 
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding-top:18px;border-top:1px solid var(--border-light);">
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <strong style="font-family:var(--font-heading);font-size:0.92rem;">จำนวนข้อในรอบนี้:</strong>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-family:var(--font-heading);font-size:0.92rem;">จำนวนข้อ:</strong>
+                ${!member ? `
+                  <button type="button" class="filter-btn active" data-qcount="5">🎁 ทดลองฟรี 5 ข้อ</button>
+                ` : ''}
                 ${[10, 20, 40, 60].map((n) => `
-                  <button type="button" class="filter-btn ${selectedCount === n ? 'active' : ''}" data-qcount="${n}">
-                    ${n === 60 ? 'ครบทุกข้อ (สูงสุด 60)' : n + ' ข้อ'}
+                  <button type="button" class="filter-btn ${member && selectedCount === n ? 'active' : ''}" data-qcount="${n}">
+                    ${!member ? '🔒 ' : ''}${n === 60 ? `ครบชุดใหญ่ (${allQuestions.length})` : n + ' ข้อ'}
                   </button>
                 `).join('')}
               </div>
 
               <button type="button" class="btn btn-crimson btn-lg" onclick="window.startCoeSession()">
-                เริ่มทำข้อสอบทันที →
+                ${member ? 'เริ่มทำข้อสอบทันที →' : 'เริ่มทดลองทำฟรี 5 ข้อ →'}
               </button>
             </div>
           </div>
@@ -331,7 +452,16 @@
 
         mount.querySelectorAll('[data-mode]').forEach((b) => {
           b.addEventListener('click', () => {
-            setupMode = b.getAttribute('data-mode');
+            const m = b.getAttribute('data-mode');
+            if (m === 'timed' && !isMember()) {
+              requireMemberFor('ลงทะเบียนสมาชิกฟรี 15 วินาที เพื่อใช้งานโหมดจำลองสอบจริงจับเวลา', () => {
+                setupMode = 'timed';
+                selectedCount = 20;
+                renderSetupScreen();
+              });
+              return;
+            }
+            setupMode = m;
             renderSetupScreen();
           });
         });
@@ -345,7 +475,15 @@
 
         mount.querySelectorAll('[data-qcount]').forEach((b) => {
           b.addEventListener('click', () => {
-            selectedCount = Number(b.getAttribute('data-qcount'));
+            const cnt = Number(b.getAttribute('data-qcount'));
+            if (cnt > 5 && !isMember()) {
+              requireMemberFor(`ลงทะเบียนสมาชิกฟรีเพื่อปลดล็อกชุดข้อสอบ ${cnt} ข้อ และบันทึกสถิติคะแนนของคุณ`, () => {
+                selectedCount = cnt;
+                renderSetupScreen();
+              });
+              return;
+            }
+            selectedCount = cnt;
             renderSetupScreen();
           });
         });
@@ -367,6 +505,7 @@
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <span class="tag tag-gold">${subInfo.icon} ${subInfo.nameTh}</span>
                   <span class="tag">ข้อที่ ${idx + 1} / ${session.items.length}</span>
+                  ${session.isGuestPreview ? `<span class="tag">🎁 ทดลองฟรี</span>` : ''}
                 </div>
                 <button type="button" class="btn btn-outline btn-sm" onclick="window.toggleFlag(${idx})">
                   ${session.flagged[idx] ? '🚩 ปักธงทบทวนแล้ว' : '🏳️ ปักธงไว้ดูซ้ำ'}
@@ -462,9 +601,10 @@
       function renderResultScreen() {
         const mount = document.getElementById('coe-view-simulator');
         const sc = session.score;
+        const member = isMember();
 
         mount.innerHTML = `
-          <div class="cta-panel" style="margin-bottom:30px;background:${sc.passed
+          <div class="cta-panel" style="margin-bottom:24px;background:${sc.passed
             ? 'linear-gradient(135deg, #064e3b 0%, #0f1b31 100%)'
             : 'linear-gradient(135deg, #731223 0%, #0f1b31 100%)'};">
             <div>
@@ -475,17 +615,23 @@
                 คะแนนของคุณ: ${sc.correct} / ${sc.total} ข้อ (${sc.pct}%)
               </h2>
               <p style="margin:0;">
-                ${sc.passed
-                  ? 'ยอดเยี่ยมมาก! คุณทำคะแนนผ่านเกณฑ์จำลองระดับภาคีวิศวกร สาขาวิศวกรรมอุตสาหการ ลองฝึกทำซ้ำให้ครบทุกหมวดวิชาเพื่อความแม่นยำ 100% ในสนามสอบจริง'
-                  : 'ไม่เป็นไรเลยครับ! ดูสูตรและวิธีคิดละเอียดในข้อที่ตอบผิดด้านล่าง หรือไปที่แท็บ "สถิติ & วิเคราะห์จุดอ่อน" เพื่อเจาะฝึกเฉพาะวิชาที่ยังไม่แม่น'}
+                ${member
+                  ? 'บันทึกผลคะแนนรอบนี้เข้าสู่บัญชีสมาชิกของคุณเรียบร้อยแล้ว! สามารถกดดูกราฟวิเคราะห์ความแม่นยำรายวิชาได้ที่แท็บ "สถิติ & วิเคราะห์จุดอ่อนของฉัน"'
+                  : 'คุณเพิ่งทำชุดทดลองฟรี 5 ข้อเสร็จ! ลงทะเบียนสมาชิกฟรีตอนนี้เพื่อปลดล็อกคลังข้อสอบครบ 60+ ข้อ โหมดจับเวลาสอบจริง และบันทึกประวัติคะแนนของคุณ'}
               </p>
             </div>
-            <div style="display:flex;flex-direction:column;gap:10px;min-width:230px;">
-              <button type="button" class="btn btn-crimson btn-lg" onclick="window.startCoeSession()">
-                สุ่มข้อสอบชุดใหม่อีกรอบ ↻
-              </button>
+            <div style="display:flex;flex-direction:column;gap:10px;min-width:240px;">
+              ${!member ? `
+                <button type="button" class="btn btn-crimson btn-lg" onclick="window.openAuthModal({ tab: 'register', reason: 'สมัครสมาชิกฟรีเพื่อปลดล็อกข้อสอบชุดเต็ม 60+ ข้อ และเก็บสถิติคะแนน' })">
+                  ✨ สมัครสมาชิกปลดล็อกชุดเต็ม →
+                </button>
+              ` : `
+                <button type="button" class="btn btn-crimson btn-lg" onclick="window.startCoeSession()">
+                  สุ่มข้อสอบชุดใหม่อีกรอบ ↻
+                </button>
+              `}
               <button type="button" class="btn btn-outline-light" onclick="window.resetToSetup()">
-                เปลี่ยนหมวดวิชา / ตั้งค่าใหม่
+                กลับหน้าเลือกหมวดวิชา
               </button>
             </div>
           </div>
@@ -549,23 +695,39 @@
 
       function renderStats() {
         const mount = document.getElementById('coe-view-stats');
-        const st = loadStats();
+        if (!isMember()) {
+          mount.innerHTML = `
+            <div class="card" style="text-align:center;padding:52px 28px;">
+              <div style="font-size:2.4rem;margin-bottom:10px;">📊</div>
+              <h3 style="font-size:1.4rem;margin-bottom:8px;">เข้าสู่ระบบสมาชิกเพื่อดูสถิติและวิเคราะห์จุดอ่อนรายวิชาของคุณ</h3>
+              <p style="max-width:560px;margin:0 auto 22px;color:var(--ink-600);">
+                ระบบจะบันทึกประวัติคะแนนและคำนวณความแม่นยำแยกตามทั้ง 8 หมวดวิชาไว้บนคลาวด์ ทำให้เปิดดูต่อเนื่องได้ทั้งในมือถือและคอมพิวเตอร์
+              </p>
+              <button type="button" class="btn btn-crimson btn-lg" onclick="window.openAuthModal({ tab: 'register', reason: 'ลงทะเบียนสมาชิกฟรีเพื่อเริ่มบันทึกสถิติการฝึกสอบ กว. รายวิชา' })">
+                ✨ สมัครสมาชิก / เข้าสู่ระบบฟรี →
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        const st = computeAggregatedStats();
 
         mount.innerHTML = `
           <div class="grid-3" style="margin-bottom:28px;">
             <div class="card">
-              <div style="font-size:0.84rem;color:var(--ink-500);">จำนวนรอบที่ส่งข้อสอบ</div>
+              <div style="font-size:0.84rem;color:var(--ink-500);">จำนวนรอบที่ส่งข้อสอบในบัญชีนี้</div>
               <div style="font-size:2.1rem;font-weight:800;font-family:var(--font-en);color:var(--ink-950);">${st.attempts} รอบ</div>
             </div>
             <div class="card">
               <div style="font-size:0.84rem;color:var(--ink-500);">คะแนนสูงสุดที่ทำได้</div>
               <div style="font-size:2.1rem;font-weight:800;font-family:var(--font-en);color:${st.bestPct >= 60 ? 'var(--emerald-700)' : 'var(--crimson-700)'};">${st.bestPct}%</div>
             </div>
-            <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
-              <div style="font-size:0.84rem;color:var(--ink-500);">จัดการข้อมูลสถิติบนเครื่องนี้</div>
-              <button type="button" class="btn btn-outline btn-sm" style="align-self:flex-start;margin-top:8px;" id="clear-coe-stats-btn">
-                ล้างประวัติสถิติเริ่มต้นใหม่
-              </button>
+            <div class="card">
+              <div style="font-size:0.84rem;color:var(--ink-500);">สถานะความพร้อมสอบ กว. (เกณฑ์ 60%)</div>
+              <div style="font-size:1.15rem;font-weight:700;margin-top:8px;color:${st.bestPct >= 60 ? 'var(--emerald-700)' : 'var(--amber-700)'};">
+                ${st.attempts === 0 ? 'เริ่มทำข้อสอบรอบแรกกันเลย!' : (st.bestPct >= 60 ? '✓ ผ่านเกณฑ์จำลองภาคีวิศวกร' : 'กำลังพัฒนา • ฝึกซ้ำหมวดที่ต่ำกว่า 60%')}
+              </div>
             </div>
           </div>
 
@@ -583,7 +745,7 @@
                       <div>
                         <strong>${s.icon} ${s.nameTh}</strong>
                         <span style="font-size:0.84rem;color:var(--ink-500);margin-left:8px;">
-                          ${rec.total > 0 ? `ตอบถูก ${rec.correct}/${rec.total} ครั้ง (${pct}%)` : 'ยังไม่ได้ฝึกทำ'}
+                          ${rec.total > 0 ? `ตอบถูก ${rec.correct}/${rec.total} ข้อ (${pct}%)` : 'ยังไม่ได้ฝึกทำ'}
                         </span>
                       </div>
                       <button type="button" class="btn btn-outline btn-sm" onclick="window.startCoeSession('${s.id}', 'practice')">
@@ -599,9 +761,9 @@
             </div>
           </div>
 
-          ${st.history.length > 0 ? `
+          ${cloudAttempts.length > 0 ? `
             <div class="card">
-              <h3 style="margin-bottom:14px;">ประวัติการทำข้อสอบล่าสุด</h3>
+              <h3 style="margin-bottom:14px;">ประวัติการทำข้อสอบล่าสุดบนคลาวด์</h3>
               <table class="credit-table">
                 <thead>
                   <tr>
@@ -612,31 +774,27 @@
                   </tr>
                 </thead>
                 <tbody>
-                  ${st.history.map((h) => `
-                    <tr>
-                      <td>${h.date}</td>
-                      <td>${h.mode === 'timed' ? '⏱️ จับเวลาสอบจริง' : '🎯 ฝึกฝนรายวิชา'}</td>
-                      <td><strong>${h.correct}/${h.total} (${h.pct}%)</strong></td>
-                      <td>
-                        <span class="tag ${h.pct >= 60 ? 'tag-emerald' : 'tag-gold'}">
-                          ${h.pct >= 60 ? 'ผ่านเกณฑ์ ≥ 60%' : 'ควรทบทวนเพิ่ม'}
-                        </span>
-                      </td>
-                    </tr>
-                  `).join('')}
+                  ${cloudAttempts.map((h) => {
+                    const dt = new Date(h.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    const pct = Math.round(Number(h.score_pct) || 0);
+                    return `
+                      <tr>
+                        <td>${dt}</td>
+                        <td>${h.exam_mode === 'timed' ? '⏱️ จับเวลาสอบจริง' : '🎯 ฝึกฝนรายวิชา'}</td>
+                        <td><strong>${h.score_correct}/${h.total_questions} (${pct}%)</strong></td>
+                        <td>
+                          <span class="tag ${h.passed ? 'tag-emerald' : 'tag-gold'}">
+                            ${h.passed ? 'ผ่านเกณฑ์ ≥ 60%' : 'ควรทบทวนเพิ่ม'}
+                          </span>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
                 </tbody>
               </table>
             </div>
           ` : ''}
         `;
-
-        const clr = document.getElementById('clear-coe-stats-btn');
-        if (clr) {
-          clr.addEventListener('click', () => {
-            localStorage.removeItem(STATS_KEY);
-            renderStats();
-          });
-        }
       }
 
       function switchTab(tab) {
@@ -657,7 +815,15 @@
         btn.addEventListener('click', () => switchTab(btn.getAttribute('data-coetab')));
       });
 
+      renderMemberBanner();
       renderSimulator();
+
+      if (window.IE_AUTH) {
+        window.IE_AUTH.onChange(() => {
+          loadCloudData();
+        });
+      }
+      loadCloudData();
     })();
   </script>
 </body>

@@ -6,7 +6,7 @@
   <title>สาขาวิชาวิศวกรรมอุตสาหการ คณะวิศวกรรมศาสตร์ มหาวิทยาลัยกาฬสินธุ์ (IE KSU)</title>
   <meta name="description" content="เว็บไซต์ทางการ สาขาวิชาวิศวกรรมอุตสาหการ คณะวิศวกรรมศาสตร์ มหาวิทยาลัยกาฬสินธุ์ หลักสูตร วศ.บ. รับรองสภาวิศวกร (กว.) เน้นปฏิบัติจริง 40% สหกิจศึกษา 4 เดือน และหลักสูตร ปวส. เทคนิคอุตสาหกรรม" />
   <link rel="icon" href="assets/images/brand/ie-icon.png" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=6" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=7" />
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -429,9 +429,9 @@
   </main>
 
   <div id="site-footer-mount"></div>
-  <script src="assets/js/site-data.js?v=6"></script>
-  <script src="assets/js/activities-data.js?v=6"></script>
-  <script src="assets/js/app.js?v=6"></script>
+  <script src="assets/js/site-data.js?v=7"></script>
+  <script src="assets/js/activities-data.js?v=7"></script>
+  <script src="assets/js/app.js?v=7"></script>
   <script>
     (function () {
       const DATA = window.IE_KSU_DATA;
@@ -482,10 +482,12 @@
 
         const actMount = document.getElementById('home-activities-mount');
         if (actMount && window.IE_KSU_ACTIVITIES && window.renderActivityCardHtml) {
+          const cloudNews = window.IE_KSU_ACTIVITIES.filter((a) => a.isCloudNews);
           const pickIds = ['act-02', 'act-03', 'act-04', 'act-12', 'act-08', 'act-15'];
-          const featuredActs = pickIds
+          const staticPicks = pickIds
             .map((id) => window.IE_KSU_ACTIVITIES.find((a) => a.id === id))
             .filter(Boolean);
+          const featuredActs = cloudNews.concat(staticPicks).slice(0, 6);
           actMount.innerHTML = featuredActs.map((act) => window.renderActivityCardHtml(act, lang)).join('');
         }
 
