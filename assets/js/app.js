@@ -498,15 +498,124 @@
     }
   }
 
+  const PAGE_TITLE_MAP = {
+    '/': 'หน้าหลัก (Home)',
+    '/about': 'เกี่ยวกับสาขาวิชา',
+    '/curriculum': 'หลักสูตร วศ.บ. & ปวส.',
+    '/faculty': 'ทำเนียบคณาจารย์และงานวิจัย',
+    '/facilities': 'ห้องปฏิบัติการวิศวกรรม',
+    '/student-life': 'ข่าวสาร & กิจกรรมสาขา',
+    '/alumni-coop': 'เครือข่ายศิษย์เก่า & สหกิจศึกษา',
+    '/coe-exam': 'ระบบฝึกทำข้อสอบจำลองใบ กว.',
+    '/downloads': 'ระบบบริการ & ดาวน์โหลดเอกสาร นศ.',
+    '/contact': 'ติดต่อสาขาวิชา'
+  };
+
+  function getNormalizedPagePath() {
+    let raw = (window.location.pathname || '/').toLowerCase();
+    raw = raw.replace(/\.html$/, '');
+    if (raw === '' || raw === '/index') return '/';
+    if (raw.length > 1 && raw.endsWith('/')) raw = raw.slice(0, -1);
+    return raw;
+  }
+
+  function getOrMakeId(storage, key, prefix) {
+    try {
+      let v = storage.getItem(key);
+      if (!v || v.length < 10) {
+        v = prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+        storage.setItem(key, v);
+      }
+      return v;
+    } catch (e) {
+      return prefix + '_anon_' + Math.random().toString(36).slice(2, 12);
+    }
+  }
+
+  function detectReferrerSource() {
+    try {
+      const cached = sessionStorage.getItem('ie_ksu_entry_ref');
+      const ref = document.referrer || '';
+      if (ref) {
+        const host = (new URL(ref).hostname || '').toLowerCase();
+        if (!host.includes('ieksu.org') && !host.includes('ie-ksu-portal.vercel.app') && !host.includes('localhost')) {
+          let label = 'ลิงก์ภายนอก (' + host.replace(/^www\./, '').slice(0, 40) + ')';
+          if (host.includes('facebook.com') || host.includes('fb.com') || host.includes('m.facebook')) label = 'Facebook';
+          else if (host.includes('google.')) label = 'Google Search';
+          else if (host.includes('ksu.ac.th')) label = 'เว็บไซต์ ม.กาฬสินธุ์ (ksu.ac.th)';
+          else if (host.includes('line.me')) label = 'LINE';
+          else if (host.includes('tiktok.com') || host.includes('youtube.com') || host.includes('youtu.be')) label = 'YouTube / TikTok';
+          else if (host.includes('bing.com') || host.includes('yahoo.com')) label = 'Search Engine';
+          sessionStorage.setItem('ie_ksu_entry_ref', label);
+          return label;
+        }
+      }
+      if (cached) return cached;
+    } catch (e) {}
+    return 'เข้าเว็บโดยตรง (Direct)';
+  }
+
+  function detectDeviceType() {
+    const ua = (navigator.userAgent || '').toLowerCase();
+    if (/ipad|tablet|playbook|silk|(android(?!.*mobile))/.test(ua)) return 'tablet';
+    if (/mobi|android|iphone|ipod|line\//.test(ua)) return 'mobile';
+    return window.innerWidth <= 768 ? 'mobile' : 'desktop';
+  }
+
+  async function trackPageView() {
+    try {
+      const normPath = getNormalizedPagePath();
+      if (normPath === '/admin') return;
+      const ua = navigator.userAgent || '';
+      if (/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|headlesschrome/i.test(ua)) return;
+
+      if (!window.IE_AUTH) return;
+      await window.IE_AUTH.ready();
+      if (window.IE_AUTH.isAdmin()) return;
+
+      const sb = window.IE_AUTH.getClient();
+      if (!sb) return;
+
+      const u = window.IE_AUTH.getUser();
+      const uid = u ? u.id : null;
+      const dedupKey = 'ie_pv_' + normPath + '_' + (uid || 'anon');
+      const now = Date.now();
+      try {
+        const prevTs = Number(sessionStorage.getItem(dedupKey) || 0);
+        if (prevTs && now - prevTs < 180000) return;
+        sessionStorage.setItem(dedupKey, String(now));
+      } catch (e) {}
+
+      const visitorHash = getOrMakeId(localStorage, 'ie_ksu_vid', 'vid');
+      const sessionId = getOrMakeId(sessionStorage, 'ie_ksu_sid', 'sid');
+
+      await sb.from('page_views').insert({
+        visitor_hash: visitorHash,
+        session_id: sessionId,
+        user_id: uid,
+        page_path: normPath,
+        page_title: PAGE_TITLE_MAP[normPath] || (document.title || normPath).slice(0, 120),
+        referrer_source: detectReferrerSource(),
+        device_type: detectDeviceType()
+      });
+    } catch (e) {}
+  }
+
+  // Auto-load central Supabase Auth client, sync cloud news & record visitor analytics across pages
+  async function bootCloudFeatures() {
+    await syncCloudPortalNews();
+    trackPageView();
+  }
+
   if (!window.IE_AUTH && !document.getElementById('ie-supabase-client-js')) {
     const sc = document.createElement('script');
     sc.id = 'ie-supabase-client-js';
-    sc.src = 'assets/js/supabase-client.js?v=12';
+    sc.src = 'assets/js/supabase-client.js?v=15';
     sc.async = true;
-    sc.onload = () => syncCloudPortalNews();
+    sc.onload = () => bootCloudFeatures();
     document.head.appendChild(sc);
   } else {
-    setTimeout(syncCloudPortalNews, 50);
+    setTimeout(bootCloudFeatures, 50);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
