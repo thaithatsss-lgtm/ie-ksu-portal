@@ -39,19 +39,21 @@
   </main>
 
   <div id="site-footer-mount"></div>
-  <script src="assets/js/site-data.js?v=12"></script>
-  <script src="assets/js/coe-questions.js?v=12"></script>
-  <script src="assets/js/supabase-client.js?v=12"></script>
-  <script src="assets/js/app.js?v=12"></script>
+  <script src="assets/js/site-data.js?v=15"></script>
+  <script src="assets/js/coe-questions.js?v=15"></script>
+  <script src="assets/js/supabase-client.js?v=15"></script>
+  <script src="assets/js/app.js?v=15"></script>
   <script>
     (function () {
       const SUBJECTS = window.IE_COE_SUBJECTS || [];
       const BASE_Q = window.IE_COE_QUESTIONS || [];
 
-      let activeTab = 'members';
+      let activeTab = 'analytics';
       let memberFilter = 'all';
       let memberSearch = '';
       let inquiryFilter = 'all';
+      let analyticsRange = '30d'; // 'today' | '7d' | '30d' | 'all'
+      let analyticsMemberOnly = false;
 
       let dbMembers = [];
       let dbAttempts = [];
@@ -61,6 +63,7 @@
       let dbAlumni = [];
       let dbCoop = [];
       let dbInquiries = [];
+      let dbPageViews = [];
       let dbAdmins = [];
 
       function esc(str) {
@@ -490,7 +493,7 @@
 
       async function fetchAllAdminData() {
         const sb = window.IE_AUTH.getClient();
-        const [mRes, aRes, qRes, nRes, dRes, alRes, cpRes, inqRes, admRes] = await Promise.all([
+        const [mRes, aRes, qRes, nRes, dRes, alRes, cpRes, inqRes, pvRes, admRes] = await Promise.all([
           sb.from('member_profiles').select('*').order('created_at', { ascending: false }),
           sb.from('coe_exam_attempts').select('*').order('created_at', { ascending: false }),
           sb.from('coe_custom_questions').select('*').order('created_at', { ascending: false }),
@@ -499,6 +502,7 @@
           sb.from('alumni_entries').select('*').order('created_at', { ascending: false }),
           sb.from('coop_projects').select('*').order('created_at', { ascending: false }),
           sb.from('contact_inquiries').select('*').order('created_at', { ascending: false }),
+          sb.from('page_views').select('*').order('created_at', { ascending: false }).limit(5000),
           sb.from('admin_emails').select('*').order('created_at', { ascending: true })
         ]);
         dbMembers = (mRes && mRes.data) || [];
@@ -509,6 +513,7 @@
         dbAlumni = (alRes && alRes.data) || [];
         dbCoop = (cpRes && cpRes.data) || [];
         dbInquiries = (inqRes && inqRes.data) || [];
+        dbPageViews = (pvRes && pvRes.data) || [];
         dbAdmins = (admRes && admRes.data) || [];
       }
 
@@ -610,6 +615,7 @@
           <!-- ADMIN MODULE TABS -->
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
             <div class="coe-tabs" style="margin-bottom:0;">
+              <button type="button" class="coe-tab-btn ${activeTab === 'analytics' ? 'active' : ''}" data-admtab="analytics">📈 สถิติเข้าชมเว็บ</button>
               <button type="button" class="coe-tab-btn ${activeTab === 'members' ? 'active' : ''}" data-admtab="members">👥 สมาชิก & สอบ กว.</button>
               <button type="button" class="coe-tab-btn ${activeTab === 'alumni_coop' ? 'active' : ''}" data-admtab="alumni_coop">
                 🏆 ศิษย์เก่า & สหกิจ (${dbAlumni.length + dbCoop.length})${(dbAlumni.filter(x => x.approval_status === 'pending').length + dbCoop.filter(x => x.approval_status === 'pending').length) > 0 ? ` <span style="background:#dc2626;color:#fff;padding:1px 7px;border-radius:999px;font-size:0.74rem;margin-left:4px;">รอ ${dbAlumni.filter(x => x.approval_status === 'pending').length + dbCoop.filter(x => x.approval_status === 'pending').length}</span>` : ''}
@@ -640,6 +646,7 @@
           renderDashboard();
         });
 
+        if (activeTab === 'analytics') renderAnalyticsTab();
         if (activeTab === 'members') renderMembersTab();
         if (activeTab === 'alumni_coop') renderAlumniCoopAdminTab();
         if (activeTab === 'inquiries') renderInquiriesTab();
@@ -647,6 +654,334 @@
         if (activeTab === 'news') renderNewsTab();
         if (activeTab === 'docs') renderDocsTab();
         if (activeTab === 'admins') renderAdminsTab();
+      }
+
+      function renderAnalyticsTab() {
+        const body = document.getElementById('admin-tab-body');
+        const now = Date.now();
+        const startOfToday = new Date();
+        startOfToday.setHours(0, 0, 0, 0);
+
+        const PAGE_LABELS = {
+          '/': '🏠 หน้าหลัก (Home)',
+          '/about': '🏛️ เกี่ยวกับสาขาวิชา',
+          '/curriculum': '📘 หลักสูตร วศ.บ. & ปวส.',
+          '/faculty': '👨‍🏫 คณาจารย์และงานวิจัย',
+          '/facilities': '⚙️ ห้องปฏิบัติการวิศวกรรม',
+          '/student-life': '📰 ข่าวสาร & กิจกรรม',
+          '/alumni-coop': '🏆 ศิษย์เก่า & สหกิจศึกษา',
+          '/coe-exam': '📝 ติวสอบจำลองใบ กว.',
+          '/downloads': '📂 บริการ & ดาวน์โหลดเอกสาร นศ.',
+          '/contact': '📞 ติดต่อสาขาวิชา'
+        };
+
+        const rangeRows = dbPageViews.filter((r) => {
+          const ts = new Date(r.created_at).getTime();
+          if (analyticsRange === 'today') return ts >= startOfToday.getTime();
+          if (analyticsRange === '7d') return now - ts <= 7 * 86400000;
+          if (analyticsRange === '30d') return now - ts <= 30 * 86400000;
+          return true;
+        });
+
+        const uniqueVisitors = new Set(rangeRows.map((r) => r.visitor_hash)).size;
+        const totalViews = rangeRows.length;
+        const avgPages = uniqueVisitors > 0 ? (totalViews / uniqueVisitors).toFixed(1) : '0.0';
+        const activeMemberIds = new Set(rangeRows.map((r) => r.user_id).filter(Boolean));
+
+        let mobileCnt = 0;
+        let tabletCnt = 0;
+        let desktopCnt = 0;
+        rangeRows.forEach((r) => {
+          if (r.device_type === 'mobile') mobileCnt++;
+          else if (r.device_type === 'tablet') tabletCnt++;
+          else desktopCnt++;
+        });
+        const mobilePct = totalViews > 0 ? Math.round(((mobileCnt + tabletCnt) / totalViews) * 100) : 0;
+        const desktopPct = totalViews > 0 ? 100 - mobilePct : 0;
+
+        // Group by page_path
+        const pageMap = {};
+        rangeRows.forEach((r) => {
+          const p = r.page_path || '/';
+          if (!pageMap[p]) pageMap[p] = { path: p, views: 0, visitors: new Set() };
+          pageMap[p].views += 1;
+          pageMap[p].visitors.add(r.visitor_hash);
+        });
+        const topPages = Object.values(pageMap).sort((a, b) => b.views - a.views);
+
+        // Group by referrer_source
+        const refMap = {};
+        rangeRows.forEach((r) => {
+          const src = r.referrer_source || 'เข้าเว็บโดยตรง (Direct)';
+          refMap[src] = (refMap[src] || 0) + 1;
+        });
+        const topRefs = Object.keys(refMap)
+          .map((k) => ({ source: k, views: refMap[k] }))
+          .sort((a, b) => b.views - a.views);
+
+        // Build 14-day daily chart
+        const dailyBuckets = [];
+        for (let d = 13; d >= 0; d--) {
+          const dt = new Date();
+          dt.setHours(0, 0, 0, 0);
+          dt.setDate(dt.getDate() - d);
+          const y = dt.getFullYear();
+          const m = String(dt.getMonth() + 1).padStart(2, '0');
+          const day = String(dt.getDate()).padStart(2, '0');
+          const key = `${y}-${m}-${day}`;
+          const label = dt.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+          dailyBuckets.push({ key, label, views: 0, visitors: new Set() });
+        }
+        const bucketIdx = {};
+        dailyBuckets.forEach((b, idx) => { bucketIdx[b.key] = idx; });
+        dbPageViews.forEach((r) => {
+          const localDt = new Date(r.created_at);
+          const y = localDt.getFullYear();
+          const m = String(localDt.getMonth() + 1).padStart(2, '0');
+          const day = String(localDt.getDate()).padStart(2, '0');
+          const k = `${y}-${m}-${day}`;
+          if (bucketIdx[k] !== undefined) {
+            dailyBuckets[bucketIdx[k]].views += 1;
+            dailyBuckets[bucketIdx[k]].visitors.add(r.visitor_hash);
+          }
+        });
+        const maxDayViews = Math.max(1, ...dailyBuckets.map((b) => b.views));
+
+        const recentRows = rangeRows
+          .filter((r) => !analyticsMemberOnly || Boolean(r.user_id))
+          .slice(0, 50);
+
+        body.innerHTML = `
+          <!-- RANGE TOOLBAR -->
+          <div class="card" style="padding:18px 22px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div class="filter-tabs" id="an-range-tabs">
+              <button type="button" class="filter-btn ${analyticsRange === 'today' ? 'active' : ''}" data-anr="today">วันนี้</button>
+              <button type="button" class="filter-btn ${analyticsRange === '7d' ? 'active' : ''}" data-anr="7d">7 วันล่าสุด</button>
+              <button type="button" class="filter-btn ${analyticsRange === '30d' ? 'active' : ''}" data-anr="30d">30 วันล่าสุด</button>
+              <button type="button" class="filter-btn ${analyticsRange === 'all' ? 'active' : ''}" data-anr="all">สะสมทั้งหมด</button>
+            </div>
+            <button type="button" class="btn btn-crimson btn-sm" id="btn-export-analytics-csv">📥 ส่งออกรายงานสถิติ (.CSV)</button>
+          </div>
+
+          <!-- ANALYTICS KPI CARDS -->
+          <div class="grid-4" style="margin-bottom:24px;">
+            <div class="card" style="padding:20px 22px;">
+              <div style="font-size:0.82rem;color:var(--ink-500);">จำนวนผู้เข้าชม (ไม่ซ้ำคน)</div>
+              <div style="font-size:2.05rem;font-weight:800;font-family:var(--font-en);color:var(--ink-950);">${uniqueVisitors} คน</div>
+              <div style="font-size:0.79rem;color:var(--ink-500);">Unique Visitors ในช่วงที่เลือก</div>
+            </div>
+            <div class="card" style="padding:20px 22px;">
+              <div style="font-size:0.82rem;color:var(--ink-500);">จำนวนครั้งที่เปิดหน้าเว็บ</div>
+              <div style="font-size:2.05rem;font-weight:800;font-family:var(--font-en);color:var(--crimson-700);">${totalViews} ครั้ง</div>
+              <div style="font-size:0.79rem;color:var(--ink-500);">เฉลี่ย ${avgPages} หน้า / ผู้เข้าชม 1 คน</div>
+            </div>
+            <div class="card" style="padding:20px 22px;">
+              <div style="font-size:0.82rem;color:var(--ink-500);">สมาชิกที่ล็อกอินเข้าใช้งาน</div>
+              <div style="font-size:2.05rem;font-weight:800;font-family:var(--font-en);color:var(--emerald-700);">${activeMemberIds.size} บัญชี</div>
+              <div style="font-size:0.79rem;color:var(--ink-500);">นักศึกษา / ศิษย์เก่า / สมาชิกทั่วไป</div>
+            </div>
+            <div class="card" style="padding:20px 22px;">
+              <div style="font-size:0.82rem;color:var(--ink-500);">อุปกรณ์ที่ใช้เข้าชม</div>
+              <div style="font-size:1.35rem;font-weight:800;font-family:var(--font-en);color:var(--ink-950);margin-top:6px;">📱 ${mobilePct}% • 💻 ${desktopPct}%</div>
+              <div style="font-size:0.79rem;color:var(--ink-500);margin-top:4px;">มือถือ/แท็บเล็ต ${mobileCnt + tabletCnt} • คอม ${desktopCnt} ครั้ง</div>
+            </div>
+          </div>
+
+          <!-- 14-DAY DAILY BAR CHART -->
+          <div class="card" style="margin-bottom:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
+              <div>
+                <h3 style="font-size:1.15rem;margin:0 0 2px;">📊 แนวโน้มการเข้าชมรายวัน (ย้อนหลัง 14 วัน)</h3>
+                <p style="font-size:0.84rem;color:var(--ink-500);margin:0;">แสดงจำนวนครั้งการเปิดดูหน้าเว็บและจำนวนคนเข้าชมในแต่ละวัน (ไม่นับรวมการเปิดหน้า Admin ของอาจารย์)</p>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(14,minmax(38px,1fr));gap:8px;align-items:end;height:170px;padding-top:20px;overflow-x:auto;">
+              ${dailyBuckets.map((b) => {
+                const hPct = b.views > 0 ? Math.max(10, Math.round((b.views / maxDayViews) * 100)) : 3;
+                return `
+                  <div style="display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;" title="${esc(b.label)}: ${b.views} ครั้ง (${b.visitors.size} คน)">
+                    <span style="font-family:var(--font-mono);font-size:0.72rem;font-weight:700;color:${b.views > 0 ? 'var(--crimson-700)' : 'var(--ink-400)'};margin-bottom:4px;">${b.views}</span>
+                    <div style="width:100%;max-width:34px;height:${hPct}%;background:${b.views > 0 ? 'linear-gradient(180deg,var(--crimson-700) 0%,var(--obsidian-950) 100%)' : 'var(--bg-subtle)'};border-radius:7px 7px 3px 3px;transition:height 0.3s ease;"></div>
+                    <span style="font-size:0.7rem;color:var(--ink-500);margin-top:6px;white-space:nowrap;">${esc(b.label)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- TOP PAGES & TRAFFIC SOURCES -->
+          <div class="grid-2" style="margin-bottom:24px;align-items:start;">
+            <div class="card">
+              <h3 style="font-size:1.15rem;margin:0 0 6px;">🏆 อันดับหน้าที่คนเข้าชมมากที่สุด</h3>
+              <p style="font-size:0.84rem;color:var(--ink-500);margin:0 0 16px;">แยกจำนวนคนเข้าชม (Unique) และจำนวนครั้งที่เปิดดูในแต่ละหน้า</p>
+              ${topPages.length === 0 ? `
+                <div style="padding:28px;text-align:center;background:var(--bg-canvas);border-radius:12px;color:var(--ink-500);font-size:0.88rem;">
+                  เริ่มบันทึกสถิติผู้เข้าชมตั้งแต่วันนี้เป็นต้นไป เมื่อมีผู้เปิดหน้าเว็บไซต์ ข้อมูลอันดับจะแสดงที่นี่ทันทีครับ
+                </div>
+              ` : `
+                <div style="display:flex;flex-direction:column;gap:14px;">
+                  ${topPages.map((pg, idx) => {
+                    const pct = totalViews > 0 ? Math.round((pg.views / totalViews) * 100) : 0;
+                    const friendly = PAGE_LABELS[pg.path] || pg.path;
+                    return `
+                      <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.89rem;">
+                          <div>
+                            <strong style="color:var(--ink-950);">#${idx + 1} ${esc(friendly)}</strong>
+                            <span style="font-family:var(--font-mono);font-size:0.76rem;color:var(--ink-400);margin-left:4px;">(${esc(pg.path)})</span>
+                          </div>
+                          <span style="white-space:nowrap;font-weight:700;color:var(--crimson-700);">
+                            ${pg.visitors.size} คน • ${pg.views} ครั้ง (${pct}%)
+                          </span>
+                        </div>
+                        <div class="mastery-bar-track">
+                          <div class="mastery-bar-fill" style="width:${Math.max(4, pct)}%;background:var(--crimson-700);"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:1.15rem;margin:0 0 6px;">🌐 ช่องทางที่ผู้ชมเข้ามา & อุปกรณ์</h3>
+              <p style="font-size:0.84rem;color:var(--ink-500);margin:0 0 16px;">ดูว่าผู้ชมตามมาจากเพจ Facebook ค้นหาจาก Google หรือเข้าเว็บโดยตรง</p>
+              ${topRefs.length === 0 ? `
+                <div style="padding:28px;text-align:center;background:var(--bg-canvas);border-radius:12px;color:var(--ink-500);font-size:0.88rem;">
+                  ยังไม่มีข้อมูลแหล่งที่มาในช่วงเวลานี้
+                </div>
+              ` : `
+                <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+                  ${topRefs.map((rf) => {
+                    const pct = totalViews > 0 ? Math.round((rf.views / totalViews) * 100) : 0;
+                    return `
+                      <div>
+                        <div style="display:flex;justify-content:space-between;font-size:0.88rem;">
+                          <strong>${esc(rf.source)}</strong>
+                          <span>${rf.views} ครั้ง (${pct}%)</span>
+                        </div>
+                        <div class="mastery-bar-track">
+                          <div class="mastery-bar-fill" style="width:${Math.max(4, pct)}%;background:var(--obsidian-900);"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+
+              <div style="padding-top:14px;border-top:1px solid var(--border-light);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;">
+                <div style="background:var(--bg-canvas);padding:10px;border-radius:10px;">
+                  <div style="font-size:0.78rem;color:var(--ink-500);">📱 มือถือ</div>
+                  <strong style="font-size:1.15rem;">${mobileCnt}</strong>
+                </div>
+                <div style="background:var(--bg-canvas);padding:10px;border-radius:10px;">
+                  <div style="font-size:0.78rem;color:var(--ink-500);">💻 คอมพิวเตอร์</div>
+                  <strong style="font-size:1.15rem;">${desktopCnt}</strong>
+                </div>
+                <div style="background:var(--bg-canvas);padding:10px;border-radius:10px;">
+                  <div style="font-size:0.78rem;color:var(--ink-500);">📟 แท็บเล็ต</div>
+                  <strong style="font-size:1.15rem;">${tabletCnt}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RECENT VISITOR & LOGGED-IN MEMBER ACTIVITY LOG -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+              <div>
+                <h3 style="font-size:1.15rem;margin:0 0 3px;">🕒 รายการเข้าชมเว็บไซต์ล่าสุด (50 รายการล่าสุด)</h3>
+                <p style="font-size:0.84rem;color:var(--ink-500);margin:0;">หากผู้เข้าชมล็อกอินเป็นสมาชิก ระบบจะแสดงชื่อ-นามสกุลและสถานะสมาชิกให้ทราบทันที</p>
+              </div>
+              <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;background:var(--crimson-50);color:var(--crimson-800);padding:8px 14px;border-radius:999px;cursor:pointer;">
+                <input type="checkbox" id="an-mem-only-chk" ${analyticsMemberOnly ? 'checked' : ''} />
+                <span>👤 แสดงเฉพาะสมาชิกที่ล็อกอิน</span>
+              </label>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table class="credit-table">
+                <thead>
+                  <tr>
+                    <th>วัน - เวลา</th>
+                    <th>ผู้เข้าชม</th>
+                    <th>หน้าที่เปิดดู</th>
+                    <th>ช่องทางที่เข้ามา</th>
+                    <th>อุปกรณ์</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${recentRows.length === 0 ? `
+                    <tr><td colspan="5" style="text-align:center;padding:30px;color:var(--ink-500);">ยังไม่มีประวัติการเข้าชมในเงื่อนไขที่เลือก</td></tr>
+                  ` : recentRows.map((r) => {
+                    const mem = r.user_id ? getMemberRecord(r.user_id) : null;
+                    const shortVid = String(r.visitor_hash || '').slice(-5).toUpperCase();
+                    const friendlyPage = PAGE_LABELS[r.page_path] || r.page_title || r.page_path;
+                    const devLabel = r.device_type === 'mobile' ? '📱 มือถือ' : (r.device_type === 'tablet' ? '📟 แท็บเล็ต' : '💻 คอมพิวเตอร์');
+                    return `
+                      <tr>
+                        <td style="white-space:nowrap;font-size:0.83rem;">${esc(formatThaiDateTime(r.created_at))}</td>
+                        <td>
+                          ${mem ? `
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                              <strong style="color:var(--ink-950);">👤 ${esc(mem.full_name)}</strong>
+                              <span class="tag tag-emerald" style="font-size:0.7rem;padding:1px 7px;">${esc(window.IE_AUTH.memberTypeLabel(mem.member_type))}</span>
+                              <button type="button" class="btn btn-outline btn-sm" style="padding:1px 8px;font-size:0.71rem;" data-inspect-uid="${esc(mem.id)}">🔍 ดูโปรไฟล์</button>
+                            </div>
+                          ` : `
+                            <span style="color:var(--ink-500);font-size:0.86rem;">🌐 ผู้เยี่ยมชมทั่วไป <code style="font-size:0.75rem;color:var(--ink-400);">#${esc(shortVid)}</code></span>
+                          `}
+                        </td>
+                        <td style="font-weight:600;font-size:0.88rem;">${esc(friendlyPage)}</td>
+                        <td style="font-size:0.84rem;color:var(--ink-600);">${esc(r.referrer_source)}</td>
+                        <td style="white-space:nowrap;font-size:0.83rem;">${devLabel}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        body.querySelectorAll('[data-anr]').forEach((b) => {
+          b.addEventListener('click', () => {
+            analyticsRange = b.getAttribute('data-anr');
+            renderAnalyticsTab();
+          });
+        });
+
+        const chk = document.getElementById('an-mem-only-chk');
+        if (chk) {
+          chk.addEventListener('change', (e) => {
+            analyticsMemberOnly = e.target.checked;
+            renderAnalyticsTab();
+          });
+        }
+
+        document.getElementById('btn-export-analytics-csv').addEventListener('click', () => {
+          downloadCsvBlob(
+            `IE-KSU-Web-Analytics-${new Date().toISOString().slice(0, 10)}.csv`,
+            ['วัน-เวลา', 'รหัสผู้ชม (Visitor ID)', 'สถานะล็อกอิน', 'ชื่อสมาชิก', 'อีเมลสมาชิก', 'หน้าที่เข้าชม (Path)', 'ชื่อหน้า', 'ช่องทางที่เข้ามา', 'อุปกรณ์'],
+            rangeRows.map((r) => {
+              const mem = r.user_id ? getMemberRecord(r.user_id) : null;
+              return [
+                formatThaiDateTime(r.created_at),
+                r.visitor_hash,
+                mem ? window.IE_AUTH.memberTypeLabel(mem.member_type) : 'ผู้เยี่ยมชมทั่วไป',
+                mem ? mem.full_name : '',
+                mem ? mem.email : '',
+                r.page_path,
+                PAGE_LABELS[r.page_path] || r.page_title || r.page_path,
+                r.referrer_source,
+                r.device_type
+              ];
+            })
+          );
+        });
+
+        bindMemberInspectButtons(body);
       }
 
       function renderMembersTab() {
