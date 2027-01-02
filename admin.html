@@ -557,9 +557,11 @@
         const u = window.IE_AUTH.getUser();
 
         if (userBar && u) {
+          const myAdmRow = dbAdmins.find((a) => String(a.email || '').toLowerCase() === String(u.email || '').toLowerCase());
+          const isSuper = Boolean(myAdmRow && myAdmRow.is_super_admin);
           userBar.innerHTML = `
             <div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.12);padding:8px 14px;border-radius:12px;">
-              <span style="font-size:0.86rem;">✓ Admin: <strong>${esc(u.email)}</strong></span>
+              <span style="font-size:0.86rem;">${isSuper ? '👑 Super Admin:' : '🛡️ Admin ร่วม:'} <strong>${esc(u.email)}</strong></span>
               <button type="button" class="btn btn-outline-light btn-sm" id="adm-signout-btn">ออกจากระบบ</button>
             </div>
           `;
@@ -1675,65 +1677,122 @@
       function renderAdminsTab() {
         const body = document.getElementById('admin-tab-body');
         const myEmail = ((window.IE_AUTH.getUser() && window.IE_AUTH.getUser().email) || '').toLowerCase();
+        const myAdmRow = dbAdmins.find((a) => String(a.email || '').toLowerCase() === myEmail);
+        const amISuperAdmin = Boolean(myAdmRow && myAdmRow.is_super_admin);
 
         body.innerHTML = `
           <div class="grid-2" style="align-items:start;">
-            <div class="card">
-              <span class="eyebrow">เพิ่มผู้ดูแลระบบร่วม</span>
-              <h3 style="margin-bottom:10px;">อนุญาตอีเมลคณาจารย์เข้าจัดการหลังบ้าน</h3>
-              <p style="font-size:0.88rem;color:var(--ink-600);margin-bottom:16px;">
-                เมื่อเพิ่มอีเมลลงในรายการแล้ว อาจารย์เจ้าของอีเมลสามารถเข้ามาที่ <code>www.ieksu.org/admin</code> แล้วกดแท็บ "ตั้งรหัสผ่านครั้งแรก" เพื่อเข้าใช้งานได้ทันที
-              </p>
-              <form id="add-admin-form" style="display:flex;flex-direction:column;gap:12px;">
-                <div>
-                  <label style="display:block;font-weight:600;font-size:0.86rem;margin-bottom:4px;">อีเมลผู้ดูแลระบบใหม่ *</label>
-                  <input type="email" id="na-email" required class="search-input" style="width:100%;min-width:0;" placeholder="ระบุอีเมลผู้ดูแลระบบใหม่" />
-                </div>
-                <div>
-                  <label style="display:block;font-weight:600;font-size:0.86rem;margin-bottom:4px;">หมายเหตุ / ตำแหน่ง</label>
-                  <input type="text" id="na-note" class="search-input" style="width:100%;min-width:0;" placeholder="ระบุตำแหน่งหรือหมายเหตุ" />
-                </div>
-                <button type="submit" class="btn btn-crimson">เพิ่มสิทธิ์ Admin →</button>
-              </form>
-            </div>
+            ${amISuperAdmin ? `
+              <div class="card">
+                <span class="eyebrow">SUPER ADMIN PRIVILEGE</span>
+                <h3 style="margin-bottom:10px;">เพิ่มผู้ดูแลระบบร่วม (Co-Admin)</h3>
+                <p style="font-size:0.88rem;color:var(--ink-600);margin-bottom:16px;">
+                  เฉพาะบัญชี <strong>Super Admin</strong> เท่านั้นที่เพิ่มหรือถอนสิทธิ์ผู้ดูแลระบบร่วมได้ โดยผู้ดูแลระบบร่วมจะจัดการข้อมูลเนื้อหาและสมาชิกได้ครบทุกส่วน แต่ไม่สามารถลบหรือแก้ไขสิทธิ์ของ Super Admin ได้
+                </p>
+                <div id="adm-role-alert" style="display:none;padding:11px 14px;border-radius:10px;margin-bottom:12px;font-size:0.86rem;font-weight:600;"></div>
+                <form id="add-admin-form" style="display:flex;flex-direction:column;gap:12px;">
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.86rem;margin-bottom:4px;">อีเมลผู้ดูแลระบบใหม่ *</label>
+                    <input type="email" id="na-email" required class="search-input" style="width:100%;min-width:0;" placeholder="ระบุอีเมลผู้ดูแลระบบใหม่" />
+                  </div>
+                  <div>
+                    <label style="display:block;font-weight:600;font-size:0.86rem;margin-bottom:4px;">หมายเหตุ / ตำแหน่ง</label>
+                    <input type="text" id="na-note" class="search-input" style="width:100%;min-width:0;" placeholder="ระบุตำแหน่งหรือหมายเหตุ" />
+                  </div>
+                  <button type="submit" class="btn btn-crimson">เพิ่มสิทธิ์ Admin ร่วม →</button>
+                </form>
+              </div>
+            ` : `
+              <div class="card" style="background:var(--bg-canvas);">
+                <span class="tag tag-gold" style="margin-bottom:10px;display:inline-block;">🔒 สงวนสิทธิ์เฉพาะ SUPER ADMIN</span>
+                <h3 style="margin-bottom:8px;">ระดับสิทธิ์ของคุณ: ผู้ดูแลระบบร่วม (Co-Admin)</h3>
+                <p style="font-size:0.9rem;color:var(--ink-600);line-height:1.68;margin:0;">
+                  คุณสามารถจัดการข้อมูลสมาชิก อนุมัติทำเนียบศิษย์เก่าและโครงงานสหกิจศึกษา เพิ่มคลังข้อสอบ กว. โพสต์ข่าวสาร และอัปโหลดเอกสารดาวน์โหลดได้ครบทุกส่วน<br/><br/>
+                  สำหรับการเพิ่มหรือถอนสิทธิ์ผู้ดูแลระบบท่านอื่น สงวนสิทธิ์ไว้เฉพาะ <strong>Super Admin</strong> เท่านั้น
+                </p>
+              </div>
+            `}
 
             <div class="card">
-              <h3 style="margin-bottom:14px;">รายชื่ออีเมลที่มีสิทธิ์ Admin (${dbAdmins.length} บัญชี)</h3>
+              <h3 style="margin-bottom:14px;">รายชื่อบัญชีผู้ดูแลระบบ (${dbAdmins.length} บัญชี)</h3>
               <div style="display:flex;flex-direction:column;gap:10px;">
-                ${dbAdmins.map((a) => `
-                  <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--bg-canvas);border:1px solid var(--border-light);border-radius:12px;">
-                    <div>
-                      <strong>${esc(a.email)}</strong>
-                      ${a.note ? `<div style="font-size:0.82rem;color:var(--ink-500);">${esc(a.note)}</div>` : ''}
+                ${dbAdmins.map((a) => {
+                  const rowEmail = String(a.email || '').toLowerCase();
+                  const isRowSuper = Boolean(a.is_super_admin);
+                  return `
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--bg-canvas);border:1px solid ${isRowSuper ? 'rgba(143,24,44,0.28)' : 'var(--border-light)'};border-radius:12px;">
+                      <div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                          <strong>${esc(a.email)}</strong>
+                          ${isRowSuper
+                            ? `<span class="tag tag-gold">👑 Super Admin (ล็อกถาวร)</span>`
+                            : `<span class="tag">🛡️ Admin ร่วม</span>`}
+                        </div>
+                        ${a.note ? `<div style="font-size:0.82rem;color:var(--ink-500);margin-top:2px;">${esc(a.note)}</div>` : ''}
+                      </div>
+                      <div>
+                        ${isRowSuper
+                          ? `<span class="tag tag-emerald">${rowEmail === myEmail ? 'บัญชีหลักของคุณ' : 'เจ้าของระบบ'}</span>`
+                          : (amISuperAdmin
+                            ? `<button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;padding:4px 10px;font-size:0.76rem;" data-del-adm="${esc(a.email)}">ถอนสิทธิ์</button>`
+                            : (rowEmail === myEmail ? `<span class="tag tag-emerald">บัญชีของคุณ</span>` : ''))}
+                      </div>
                     </div>
-                    ${a.email === myEmail
-                      ? `<span class="tag tag-emerald">บัญชีของคุณ</span>`
-                      : `<button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;padding:4px 10px;font-size:0.76rem;" data-del-adm="${esc(a.email)}">ถอนสิทธิ์</button>`}
-                  </div>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
             </div>
           </div>
         `;
 
-        document.getElementById('add-admin-form').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const email = document.getElementById('na-email').value.trim().toLowerCase();
-          const note = document.getElementById('na-note').value.trim() || null;
-          await window.IE_AUTH.getClient().from('admin_emails').upsert({ email, note });
-          await fetchAllAdminData();
-          renderDashboard();
-        });
+        const addForm = document.getElementById('add-admin-form');
+        if (addForm && amISuperAdmin) {
+          addForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const al = document.getElementById('adm-role-alert');
+            const email = document.getElementById('na-email').value.trim().toLowerCase();
+            const note = document.getElementById('na-note').value.trim() || null;
 
-        body.querySelectorAll('[data-del-adm]').forEach((b) => {
-          b.addEventListener('click', async () => {
-            const em = b.getAttribute('data-del-adm');
-            if (!confirm(`ยืนยันการถอนสิทธิ์ Admin ของ ${em} หรือไม่?`)) return;
-            await window.IE_AUTH.getClient().from('admin_emails').delete().eq('email', em);
+            if (dbAdmins.some((x) => String(x.email || '').toLowerCase() === email)) {
+              al.style.display = 'block';
+              al.style.background = '#fef2f2';
+              al.style.color = '#dc2626';
+              al.textContent = 'อีเมลนี้มีสิทธิ์ผู้ดูแลระบบอยู่ในรายการแล้วครับ';
+              return;
+            }
+
+            const { error } = await window.IE_AUTH.getClient().from('admin_emails').insert({
+              email: email,
+              note: note,
+              is_super_admin: false
+            });
+            if (error) {
+              al.style.display = 'block';
+              al.style.background = '#fef2f2';
+              al.style.color = '#dc2626';
+              al.textContent = 'เพิ่มสิทธิ์ไม่สำเร็จ: ' + error.message;
+              return;
+            }
             await fetchAllAdminData();
             renderDashboard();
           });
-        });
+        }
+
+        if (amISuperAdmin) {
+          body.querySelectorAll('[data-del-adm]').forEach((b) => {
+            b.addEventListener('click', async () => {
+              const em = b.getAttribute('data-del-adm');
+              if (!confirm(`ยืนยันการถอนสิทธิ์ Admin ร่วมของ ${em} หรือไม่?`)) return;
+              const { error } = await window.IE_AUTH.getClient().from('admin_emails').delete().eq('email', em);
+              if (error) {
+                alert('ถอนสิทธิ์ไม่สำเร็จ: ' + error.message);
+                return;
+              }
+              await fetchAllAdminData();
+              renderDashboard();
+            });
+          });
+        }
       }
 
       async function bootAdmin() {
