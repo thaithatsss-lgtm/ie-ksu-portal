@@ -7,6 +7,7 @@
   let currentUser = null;
   let currentProfile = null;
   let currentIsAdmin = false;
+  let signingOutRestricted = false;
   let authReadyResolve = null;
   const authReadyPromise = new Promise((res) => { authReadyResolve = res; });
   const listeners = [];
@@ -46,9 +47,23 @@
       ]);
 
       if (profRes && profRes.data) {
+        if (profRes.data.account_status && profRes.data.account_status !== 'active') {
+          const reasonMsg = profRes.data.suspended_reason || 'บัญชีสมาชิกนี้ถูกระงับหรือยกเลิกการใช้งานโดยผู้ดูแลระบบ';
+          currentUser = null;
+          currentProfile = null;
+          currentIsAdmin = false;
+          if (!signingOutRestricted) {
+            signingOutRestricted = true;
+            try { await sbClient.auth.signOut(); } catch (e) {}
+            signingOutRestricted = false;
+            alert('ไม่สามารถเข้าใช้งานได้: ' + reasonMsg + '\nกรุณาติดต่อสาขาวิชาวิศวกรรมอุตสาหการ ม.กาฬสินธุ์');
+          }
+          notifyListeners();
+          return;
+        }
         currentProfile = profRes.data;
       } else {
-        // Fallback auto-create profile if missing
+        // Fallback auto-create profile if missing (blocked by RLS if user was cancelled/banned)
         const meta = currentUser.user_metadata || {};
         const fallback = {
           id: currentUser.id,
@@ -57,7 +72,21 @@
           member_type: ['student', 'alumni', 'general'].includes(meta.member_type) ? meta.member_type : 'general'
         };
         const ins = await sbClient.from('member_profiles').upsert(fallback).select('*').maybeSingle();
-        if (ins && ins.data) currentProfile = ins.data;
+        if (ins && ins.data) {
+          currentProfile = ins.data;
+        } else if (ins && ins.error) {
+          currentUser = null;
+          currentProfile = null;
+          currentIsAdmin = false;
+          if (!signingOutRestricted) {
+            signingOutRestricted = true;
+            try { await sbClient.auth.signOut(); } catch (e) {}
+            signingOutRestricted = false;
+            alert('บัญชีสมาชิกนี้ถูกยกเลิกหรือระงับสิทธิ์การใช้งานแล้ว');
+          }
+          notifyListeners();
+          return;
+        }
       }
 
       currentIsAdmin = Boolean(admRes && admRes.data && admRes.data.email);
@@ -433,7 +462,12 @@
           if (error) {
             btn.disabled = false;
             btn.textContent = 'เข้าสู่ระบบ →';
-            showAlert('อีเมลหรือรหัสผ่านไม่ถูกต้อง (หรือยังไม่ได้ยืนยันลิงก์ในอีเมล)', true);
+            const emsg = String(error.message || '').toLowerCase();
+            if (emsg.includes('banned')) {
+              showAlert('บัญชีสมาชิกนี้ถูกระงับหรือยกเลิกสิทธิ์การใช้งานโดยผู้ดูแลระบบ กรุณาติดต่อสาขาวิชาฯ', true);
+            } else {
+              showAlert('อีเมลหรือรหัสผ่านไม่ถูกต้อง (หรือยังไม่ได้ยืนยันลิงก์ในอีเมล)', true);
+            }
             return;
           }
 

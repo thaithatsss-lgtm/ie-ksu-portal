@@ -501,7 +501,7 @@
   if (!window.IE_AUTH && !document.getElementById('ie-supabase-client-js')) {
     const sc = document.createElement('script');
     sc.id = 'ie-supabase-client-js';
-    sc.src = 'assets/js/supabase-client.js?v=11';
+    sc.src = 'assets/js/supabase-client.js?v=12';
     sc.async = true;
     sc.onload = () => syncCloudPortalNews();
     document.head.appendChild(sc);
