@@ -6,7 +6,7 @@
   <title>ติดต่อสาขาวิชา | วิศวกรรมอุตสาหการ มหาวิทยาลัยกาฬสินธุ์ (IE KSU)</title>
   <meta name="description" content="ที่ตั้งอาคารเรียนและห้องปฏิบัติการ อาคาร 3 สาขาวิชาวิศวกรรมอุตสาหการ คณะวิศวกรรมศาสตร์ มหาวิทยาลัยกาฬสินธุ์ เบอร์โทรศัพท์ อีเมล และแผนที่การเดินทาง" />
   <link rel="icon" href="assets/images/brand/ie-icon.png" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=7" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=13" />
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -75,7 +75,7 @@
                 <li>
                   <div>
                     <strong data-th="อีเมลทางการ:" data-en="Official Emails:">อีเมลทางการ:</strong><br />
-                    <a href="mailto:ie@ksu.ac.th" style="color:var(--navy-800);text-decoration:underline;">ie@ksu.ac.th</a> •
+                    <a href="mailto:thaithat.su@ksu.ac.th" style="color:var(--navy-800);text-decoration:underline;">thaithat.su@ksu.ac.th</a> •
                     <a href="mailto:engksu@ksu.ac.th" style="color:var(--navy-800);text-decoration:underline;">engksu@ksu.ac.th</a>
                   </div>
                 </li>
@@ -99,9 +99,9 @@
               แบบฟอร์มติดต่อสาขาวิชาวิศวกรรมอุตสาหการ
             </h3>
             <p style="font-size:0.92rem;margin-bottom:20px;"
-               data-th="กรอกรายละเอียดด้านล่างเพื่อสร้างอีเมลส่งตรงถึงสำนักงานสาขาวิชา (ie@ksu.ac.th) หรือคัดลอกข้อความเพื่อส่งทางเพจ Facebook"
-               data-en="Fill out the form below to compose a structured email directly to ie@ksu.ac.th.">
-              กรอกรายละเอียดด้านล่างเพื่อสร้างอีเมลส่งตรงถึงสำนักงานสาขาวิชา (ie@ksu.ac.th) หรือคัดลอกข้อความเพื่อส่งทางเพจ Facebook
+               data-th="กรอกรายละเอียดด้านล่างเพื่อสร้างอีเมลส่งตรงถึงสำนักงานสาขาวิชา (thaithat.su@ksu.ac.th) หรือคัดลอกข้อความเพื่อส่งทางเพจ Facebook"
+               data-en="Fill out the form below to compose a structured email directly to thaithat.su@ksu.ac.th.">
+              กรอกรายละเอียดด้านล่างเพื่อสร้างอีเมลส่งตรงถึงสำนักงานสาขาวิชา (thaithat.su@ksu.ac.th) หรือคัดลอกข้อความเพื่อส่งทางเพจ Facebook
             </p>
 
             <form id="contact-form" style="display:flex;flex-direction:column;gap:14px;">
@@ -142,7 +142,7 @@
 
               <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
                 <button type="submit" class="btn btn-primary"
-                        data-th="ส่งอีเมลถึง ie@ksu.ac.th" data-en="Send Email to ie@ksu.ac.th">ส่งอีเมลถึง ie@ksu.ac.th</button>
+                        data-th="ส่งอีเมลถึง thaithat.su@ksu.ac.th" data-en="Send Email to thaithat.su@ksu.ac.th">ส่งอีเมลถึง thaithat.su@ksu.ac.th</button>
                 <a href="https://facebook.com/ie.ksu" target="_blank" rel="noopener" class="btn btn-outline"
                    data-th="ทักแชทเพจ Facebook สาขา ↗" data-en="Message via Facebook ↗">ทักแชทเพจ Facebook สาขา ↗</a>
               </div>
@@ -180,8 +180,8 @@
   </main>
 
   <div id="site-footer-mount"></div>
-  <script src="assets/js/site-data.js?v=7"></script>
-  <script src="assets/js/app.js?v=7"></script>
+  <script src="assets/js/site-data.js?v=13"></script>
+  <script src="assets/js/app.js?v=13"></script>
   <script>
     document.getElementById('contact-form').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -192,11 +192,11 @@
 
       const subject = encodeURIComponent(`[เว็บไซต์ IE KSU] ${topic} - จากคุณ ${name}`);
       const body = encodeURIComponent(`เรียน สาขาวิชาวิศวกรรมอุตสาหการ มหาวิทยาลัยกาฬสินธุ์\n\nผู้ติดต่อ: ${name}\nเบอร์โทรศัพท์: ${phone}\nหัวข้อ: ${topic}\n\nรายละเอียด:\n${msg}\n`);
-      window.location.href = `mailto:ie@ksu.ac.th?cc=engksu@ksu.ac.th&subject=${subject}&body=${body}`;
+      window.location.href = `mailto:thaithat.su@ksu.ac.th?cc=engksu@ksu.ac.th&subject=${subject}&body=${body}`;
 
       const fb = document.getElementById('form-feedback');
       fb.style.display = 'block';
-      fb.textContent = 'กำลังเปิดโปรแกรมอีเมลของคุณเพื่อส่งข้อความถึง ie@ksu.ac.th (หรือโทรติดต่อด่วนได้ที่ 081-799-5035)';
+      fb.textContent = 'กำลังเปิดโปรแกรมอีเมลของคุณเพื่อส่งข้อความถึง thaithat.su@ksu.ac.th (หรือโทรติดต่อด่วนได้ที่ 081-799-5035)';
     });
   </script>
 </body>
