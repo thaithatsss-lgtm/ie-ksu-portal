@@ -253,7 +253,7 @@
                 </li>
                 <li>
                   <strong style="color:#fff;">${lang === 'en' ? 'Email:' : 'อีเมล:'}</strong>
-                  <a href="mailto:ie@ksu.ac.th">ie@ksu.ac.th</a>, <a href="mailto:engksu@ksu.ac.th">engksu@ksu.ac.th</a>
+                  <a href="mailto:thaithat.su@ksu.ac.th">thaithat.su@ksu.ac.th</a>, <a href="mailto:engksu@ksu.ac.th">engksu@ksu.ac.th</a>
                 </li>
               </ul>
             </div>

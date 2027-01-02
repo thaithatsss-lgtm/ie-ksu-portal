@@ -23,7 +23,7 @@ window.IE_KSU_DATA = {
       buildingAddressEn: '62/1 Building 3 (Industrial Engineering), Kaset Somboon Rd., Mueang Kalasin, Kalasin 46000, Thailand',
       phones: ['081-799-5035', '088-574-2199'],
       uniPhone: '043-009-700 ต่อ คณะวิศวกรรมศาสตร์',
-      emails: ['ie@ksu.ac.th', 'engksu@ksu.ac.th'],
+      emails: ['thaithat.su@ksu.ac.th', 'engksu@ksu.ac.th'],
       mapEmbedUrl: 'https://maps.google.com/maps?q=16.448473332918315,103.53191995157248&t=&z=15&ie=UTF8&iwloc=&output=embed',
       mapLat: 16.448473332918315,
       mapLng: 103.53191995157248
