@@ -6,7 +6,7 @@
   <title>ติดต่อสาขาวิชา | วิศวกรรมอุตสาหการ มหาวิทยาลัยกาฬสินธุ์ (IE KSU)</title>
   <meta name="description" content="ที่ตั้งอาคารเรียนและห้องปฏิบัติการ อาคาร 3 สาขาวิชาวิศวกรรมอุตสาหการ คณะวิศวกรรมศาสตร์ มหาวิทยาลัยกาฬสินธุ์ เบอร์โทรศัพท์ อีเมล และแผนที่การเดินทาง" />
   <link rel="icon" href="assets/images/brand/ie-icon.png" />
-  <link rel="stylesheet" href="assets/css/styles.css?v=13" />
+  <link rel="stylesheet" href="assets/css/styles.css?v=14" />
 </head>
 <body>
   <div id="site-header-mount"></div>
@@ -90,43 +90,53 @@
             </div>
           </div>
 
-          <!-- แบบฟอร์มส่งข้อความสอบถาม (ทำงานผ่านอีเมลโดยตรง ไม่ติด Error 401) -->
+          <!-- แบบฟอร์มส่งข้อความสอบถามเชื่อมตรงเข้าฐานข้อมูลระบบหลังบ้าน Admin -->
           <div class="card">
-            <span class="eyebrow" data-th="ส่งข้อความสอบถาม" data-en="Direct Inquiry">ส่งข้อความสอบถาม</span>
+            <span class="eyebrow" data-th="ส่งข้อความสอบถามออนไลน์" data-en="Direct Online Inquiry">ส่งข้อความสอบถามออนไลน์</span>
             <h3 style="margin-bottom:8px;"
                 data-th="แบบฟอร์มติดต่อสาขาวิชาวิศวกรรมอุตสาหการ"
                 data-en="Send an Inquiry to IE KSU">
               แบบฟอร์มติดต่อสาขาวิชาวิศวกรรมอุตสาหการ
             </h3>
             <p style="font-size:0.92rem;margin-bottom:20px;"
-               data-th="กรอกรายละเอียดด้านล่างเพื่อสร้างอีเมลส่งตรงถึงสำนักงานสาขาวิชา (thaithat.su@ksu.ac.th) หรือคัดลอกข้อความเพื่อส่งทางเพจ Facebook"
-               data-en="Fill out the form below to compose a structured email directly to thaithat.su@ksu.ac.th.">
-              กรอกรายละเอียดด้านล่างเพื่อสร้างอีเมลส่งตรงถึงสำนักงานสาขาวิชา (thaithat.su@ksu.ac.th) หรือคัดลอกข้อความเพื่อส่งทางเพจ Facebook
+               data-th="กรอกข้อมูลด้านล่างเพื่อส่งข้อความถึงคณาจารย์ผู้ดูแลสาขาวิชาโดยตรงผ่านระบบออนไลน์ (ไม่ต้องเปิดโปรแกรมอีเมล) ทีมอาจารย์จะติดต่อกลับตามเบอร์โทรศัพท์หรืออีเมลที่คุณระบุ"
+               data-en="Submit your inquiry directly to the IE-KSU faculty office online. Our team will follow up via your phone number or email.">
+              กรอกข้อมูลด้านล่างเพื่อส่งข้อความถึงคณาจารย์ผู้ดูแลสาขาวิชาโดยตรงผ่านระบบออนไลน์ (ไม่ต้องเปิดโปรแกรมอีเมล) ทีมอาจารย์จะติดต่อกลับตามเบอร์โทรศัพท์หรืออีเมลที่คุณระบุ
             </p>
 
             <form id="contact-form" style="display:flex;flex-direction:column;gap:14px;">
-              <div>
-                <label for="inq-name" style="display:block;font-family:var(--font-heading);font-weight:600;font-size:0.9rem;margin-bottom:5px;"
-                       data-th="ชื่อ - นามสกุล *" data-en="Full Name *">ชื่อ - นามสกุล *</label>
-                <input id="inq-name" type="text" required class="search-input" style="width:100%;"
-                       data-th="ระบุชื่อและนามสกุลของคุณ" data-en="Enter your full name" placeholder="ระบุชื่อและนามสกุลของคุณ" />
+              <input type="text" id="inq-hp" tabindex="-1" autocomplete="off" style="display:none;" />
+
+              <div class="grid-2" style="gap:14px;">
+                <div>
+                  <label for="inq-name" style="display:block;font-family:var(--font-heading);font-weight:600;font-size:0.9rem;margin-bottom:5px;"
+                         data-th="ชื่อ - นามสกุล *" data-en="Full Name *">ชื่อ - นามสกุล *</label>
+                  <input id="inq-name" type="text" required minlength="2" class="search-input" style="width:100%;min-width:0;"
+                         data-th="ระบุชื่อและนามสกุลของคุณ" data-en="Enter your full name" placeholder="ระบุชื่อและนามสกุลของคุณ" />
+                </div>
+                <div>
+                  <label for="inq-phone" style="display:block;font-family:var(--font-heading);font-weight:600;font-size:0.9rem;margin-bottom:5px;"
+                         data-th="เบอร์โทรศัพท์ติดต่อกลับ *" data-en="Phone Number *">เบอร์โทรศัพท์ติดต่อกลับ *</label>
+                  <input id="inq-phone" type="tel" required minlength="6" class="search-input" style="width:100%;min-width:0;" placeholder="08X-XXX-XXXX" />
+                </div>
               </div>
 
               <div class="grid-2" style="gap:14px;">
                 <div>
-                  <label for="inq-phone" style="display:block;font-family:var(--font-heading);font-weight:600;font-size:0.9rem;margin-bottom:5px;"
-                         data-th="เบอร์โทรศัพท์ติดต่อ *" data-en="Phone Number *">เบอร์โทรศัพท์ติดต่อ *</label>
-                  <input id="inq-phone" type="tel" required class="search-input" style="width:100%;" placeholder="08X-XXX-XXXX" />
+                  <label for="inq-email" style="display:block;font-family:var(--font-heading);font-weight:600;font-size:0.9rem;margin-bottom:5px;"
+                         data-th="อีเมลติดต่อกลับ (ไม่บังคับ)" data-en="Email (Optional)">อีเมลติดต่อกลับ (ไม่บังคับ)</label>
+                  <input id="inq-email" type="email" class="search-input" style="width:100%;min-width:0;" placeholder="name@example.com" />
                 </div>
                 <div>
                   <label for="inq-topic" style="display:block;font-family:var(--font-heading);font-weight:600;font-size:0.9rem;margin-bottom:5px;"
                          data-th="หัวข้อที่ต้องการติดต่อ" data-en="Topic">หัวข้อที่ต้องการติดต่อ</label>
-                  <select id="inq-topic" class="search-input" style="width:100%;background:#fff;">
+                  <select id="inq-topic" class="search-input" style="width:100%;min-width:0;background:#fff;">
                     <option value="สอบถามการสมัครเรียน วศ.บ. (3.5 ปี)" data-th="สมัครเรียน วศ.บ. (3.5 ปี - ม.6/ปวช.)" data-en="B.Eng. Regular Admission (3.5 Years)">สมัครเรียน วศ.บ. (3.5 ปี - ม.6/ปวช.)</option>
                     <option value="สอบถามการเทียบโอน ปวส. ต่อ วศ.บ. (2.5 ปี)" data-th="เทียบโอน ปวส. ต่อ วศ.บ. (2.5 ปี)" data-en="B.Eng. Diploma Credit Transfer (2.5 Years)">เทียบโอน ปวส. ต่อ วศ.บ. (2.5 ปี)</option>
                     <option value="สอบถามหลักสูตร ปวส. เทคนิคอุตสาหกรรม" data-th="หลักสูตร ปวส. เทคนิคอุตสาหกรรม" data-en="High Vocational Diploma (2 Years)">หลักสูตร ปวส. เทคนิคอุตสาหกรรม</option>
                     <option value="ประสานงานสหกิจศึกษา / รับนักศึกษาฝึกงาน" data-th="สหกิจศึกษา / รับนักศึกษาฝึกงาน" data-en="Co-op Education & Internship Partnership">สหกิจศึกษา / รับนักศึกษาฝึกงาน</option>
                     <option value="ติดต่อบริการวิชาการ / ที่ปรึกษาโรงงาน" data-th="บริการวิชาการ / ที่ปรึกษาโรงงาน" data-en="Industrial Consulting & Training Services">บริการวิชาการ / ที่ปรึกษาโรงงาน</option>
+                    <option value="เรื่องอื่นๆ / สอบถามทั่วไป" data-th="เรื่องอื่นๆ / สอบถามทั่วไป" data-en="General Inquiry">เรื่องอื่นๆ / สอบถามทั่วไป</option>
                   </select>
                 </div>
               </div>
@@ -134,19 +144,19 @@
               <div>
                 <label for="inq-msg" style="display:block;font-family:var(--font-heading);font-weight:600;font-size:0.9rem;margin-bottom:5px;"
                        data-th="รายละเอียดข้อความ *" data-en="Message Details *">รายละเอียดข้อความ *</label>
-                <textarea id="inq-msg" rows="4" required class="search-input" style="width:100%;resize:vertical;"
+                <textarea id="inq-msg" rows="4" required minlength="2" class="search-input" style="width:100%;min-width:0;resize:vertical;"
                           data-th="ระบุคำถาม วุฒิการศึกษาเดิม หรือรายละเอียดที่ต้องการให้สาขาติดต่อกลับ..."
                           data-en="Write your questions or details here..."
                           placeholder="ระบุคำถาม วุฒิการศึกษาเดิม หรือรายละเอียดที่ต้องการให้สาขาติดต่อกลับ..."></textarea>
               </div>
 
               <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
-                <button type="submit" class="btn btn-primary"
-                        data-th="ส่งอีเมลถึง thaithat.su@ksu.ac.th" data-en="Send Email to thaithat.su@ksu.ac.th">ส่งอีเมลถึง thaithat.su@ksu.ac.th</button>
+                <button type="submit" id="inq-submit-btn" class="btn btn-crimson"
+                        data-th="📩 ส่งข้อความถึงสาขาวิชาทันที" data-en="📩 Submit Inquiry Online">📩 ส่งข้อความถึงสาขาวิชาทันที</button>
                 <a href="https://facebook.com/ie.ksu" target="_blank" rel="noopener" class="btn btn-outline"
                    data-th="ทักแชทเพจ Facebook สาขา ↗" data-en="Message via Facebook ↗">ทักแชทเพจ Facebook สาขา ↗</a>
               </div>
-              <div id="form-feedback" style="display:none;padding:12px 14px;border-radius:8px;background:var(--emerald-50);color:var(--emerald-700);font-size:0.9rem;font-weight:600;"></div>
+              <div id="form-feedback" style="display:none;padding:13px 16px;border-radius:10px;font-size:0.9rem;font-weight:600;line-height:1.6;"></div>
             </form>
           </div>
         </div>
@@ -180,24 +190,78 @@
   </main>
 
   <div id="site-footer-mount"></div>
-  <script src="assets/js/site-data.js?v=13"></script>
-  <script src="assets/js/app.js?v=13"></script>
+  <script src="assets/js/site-data.js?v=14"></script>
+  <script src="assets/js/supabase-client.js?v=14"></script>
+  <script src="assets/js/app.js?v=14"></script>
   <script>
-    document.getElementById('contact-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const name = document.getElementById('inq-name').value.trim();
-      const phone = document.getElementById('inq-phone').value.trim();
-      const topic = document.getElementById('inq-topic').value;
-      const msg = document.getElementById('inq-msg').value.trim();
+    (function () {
+      function prefillFromMember() {
+        if (!window.IE_AUTH) return;
+        const u = window.IE_AUTH.getUser();
+        const p = window.IE_AUTH.getProfile();
+        const nameEl = document.getElementById('inq-name');
+        const phoneEl = document.getElementById('inq-phone');
+        const emailEl = document.getElementById('inq-email');
+        if (p && p.full_name && nameEl && !nameEl.value) nameEl.value = p.full_name;
+        if (p && p.phone && phoneEl && !phoneEl.value) phoneEl.value = p.phone;
+        if (u && u.email && emailEl && !emailEl.value) emailEl.value = u.email;
+      }
 
-      const subject = encodeURIComponent(`[เว็บไซต์ IE KSU] ${topic} - จากคุณ ${name}`);
-      const body = encodeURIComponent(`เรียน สาขาวิชาวิศวกรรมอุตสาหการ มหาวิทยาลัยกาฬสินธุ์\n\nผู้ติดต่อ: ${name}\nเบอร์โทรศัพท์: ${phone}\nหัวข้อ: ${topic}\n\nรายละเอียด:\n${msg}\n`);
-      window.location.href = `mailto:thaithat.su@ksu.ac.th?cc=engksu@ksu.ac.th&subject=${subject}&body=${body}`;
+      if (window.IE_AUTH) {
+        window.IE_AUTH.ready().then(prefillFromMember);
+        window.IE_AUTH.onChange(prefillFromMember);
+      }
 
-      const fb = document.getElementById('form-feedback');
-      fb.style.display = 'block';
-      fb.textContent = 'กำลังเปิดโปรแกรมอีเมลของคุณเพื่อส่งข้อความถึง thaithat.su@ksu.ac.th (หรือโทรติดต่อด่วนได้ที่ 081-799-5035)';
-    });
+      document.getElementById('contact-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (document.getElementById('inq-hp').value) return;
+
+        const name = document.getElementById('inq-name').value.trim();
+        const phone = document.getElementById('inq-phone').value.trim();
+        const email = document.getElementById('inq-email').value.trim();
+        const topic = document.getElementById('inq-topic').value;
+        const msg = document.getElementById('inq-msg').value.trim();
+        const btn = document.getElementById('inq-submit-btn');
+        const fb = document.getElementById('form-feedback');
+
+        btn.disabled = true;
+        btn.textContent = 'กำลังส่งข้อความ...';
+
+        try {
+          if (!window.IE_AUTH) throw new Error('กำลังเตรียมระบบเชื่อมต่อ กรุณากดส่งอีกครั้ง');
+          await window.IE_AUTH.ready();
+          const sb = window.IE_AUTH.getClient();
+          if (!sb) throw new Error('ไม่สามารถเชื่อมต่อระบบฐานข้อมูลได้ในขณะนี้');
+
+          const u = window.IE_AUTH.getUser();
+          const { error } = await sb.from('contact_inquiries').insert({
+            user_id: u ? u.id : null,
+            sender_name: name,
+            sender_phone: phone,
+            sender_email: email || null,
+            topic: topic,
+            message: msg,
+            status: 'unread'
+          });
+
+          if (error) throw new Error(error.message);
+
+          document.getElementById('inq-msg').value = '';
+          fb.style.display = 'block';
+          fb.style.background = 'var(--emerald-50)';
+          fb.style.color = 'var(--emerald-700)';
+          fb.innerHTML = '✓ ส่งข้อความถึงสาขาวิชาวิศวกรรมอุตสาหการเรียบร้อยแล้ว! คณาจารย์ผู้ดูแลได้รับข้อความของคุณในระบบแล้ว และจะติดต่อกลับตามเบอร์โทรศัพท์หรืออีเมลที่ระบุครับ';
+        } catch (err) {
+          fb.style.display = 'block';
+          fb.style.background = '#fef2f2';
+          fb.style.color = '#dc2626';
+          fb.innerHTML = 'ไม่สามารถส่งข้อความผ่านระบบได้ (' + (err.message || '') + ') กรุณาโทรติดต่อ 081-799-5035 หรือส่งอีเมลถึง thaithat.su@ksu.ac.th ครับ';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '📩 ส่งข้อความถึงสาขาวิชาทันที';
+        }
+      });
+    })();
   </script>
 </body>
 </html>

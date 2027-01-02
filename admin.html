@@ -48,9 +48,10 @@
       const SUBJECTS = window.IE_COE_SUBJECTS || [];
       const BASE_Q = window.IE_COE_QUESTIONS || [];
 
-      let activeTab = 'members'; // 'members' | 'questions' | 'news' | 'admins'
+      let activeTab = 'members';
       let memberFilter = 'all';
       let memberSearch = '';
+      let inquiryFilter = 'all';
 
       let dbMembers = [];
       let dbAttempts = [];
@@ -59,6 +60,7 @@
       let dbDocs = [];
       let dbAlumni = [];
       let dbCoop = [];
+      let dbInquiries = [];
       let dbAdmins = [];
 
       function esc(str) {
@@ -488,7 +490,7 @@
 
       async function fetchAllAdminData() {
         const sb = window.IE_AUTH.getClient();
-        const [mRes, aRes, qRes, nRes, dRes, alRes, cpRes, admRes] = await Promise.all([
+        const [mRes, aRes, qRes, nRes, dRes, alRes, cpRes, inqRes, admRes] = await Promise.all([
           sb.from('member_profiles').select('*').order('created_at', { ascending: false }),
           sb.from('coe_exam_attempts').select('*').order('created_at', { ascending: false }),
           sb.from('coe_custom_questions').select('*').order('created_at', { ascending: false }),
@@ -496,6 +498,7 @@
           sb.from('portal_documents').select('*').order('created_at', { ascending: false }),
           sb.from('alumni_entries').select('*').order('created_at', { ascending: false }),
           sb.from('coop_projects').select('*').order('created_at', { ascending: false }),
+          sb.from('contact_inquiries').select('*').order('created_at', { ascending: false }),
           sb.from('admin_emails').select('*').order('created_at', { ascending: true })
         ]);
         dbMembers = (mRes && mRes.data) || [];
@@ -505,6 +508,7 @@
         dbDocs = (dRes && dRes.data) || [];
         dbAlumni = (alRes && alRes.data) || [];
         dbCoop = (cpRes && cpRes.data) || [];
+        dbInquiries = (inqRes && inqRes.data) || [];
         dbAdmins = (admRes && admRes.data) || [];
       }
 
@@ -610,6 +614,9 @@
               <button type="button" class="coe-tab-btn ${activeTab === 'alumni_coop' ? 'active' : ''}" data-admtab="alumni_coop">
                 🏆 ศิษย์เก่า & สหกิจ (${dbAlumni.length + dbCoop.length})${(dbAlumni.filter(x => x.approval_status === 'pending').length + dbCoop.filter(x => x.approval_status === 'pending').length) > 0 ? ` <span style="background:#dc2626;color:#fff;padding:1px 7px;border-radius:999px;font-size:0.74rem;margin-left:4px;">รอ ${dbAlumni.filter(x => x.approval_status === 'pending').length + dbCoop.filter(x => x.approval_status === 'pending').length}</span>` : ''}
               </button>
+              <button type="button" class="coe-tab-btn ${activeTab === 'inquiries' ? 'active' : ''}" data-admtab="inquiries">
+                📩 ข้อความติดต่อ (${dbInquiries.length})${dbInquiries.filter(x => x.status === 'unread').length > 0 ? ` <span style="background:#dc2626;color:#fff;padding:1px 7px;border-radius:999px;font-size:0.74rem;margin-left:4px;">ใหม่ ${dbInquiries.filter(x => x.status === 'unread').length}</span>` : ''}
+              </button>
               <button type="button" class="coe-tab-btn ${activeTab === 'questions' ? 'active' : ''}" data-admtab="questions">📝 คลังข้อสอบ กว.</button>
               <button type="button" class="coe-tab-btn ${activeTab === 'news' ? 'active' : ''}" data-admtab="news">📰 โพสต์ข่าว & รูป</button>
               <button type="button" class="coe-tab-btn ${activeTab === 'docs' ? 'active' : ''}" data-admtab="docs">📂 เอกสาร (${26 + dbDocs.length})</button>
@@ -635,6 +642,7 @@
 
         if (activeTab === 'members') renderMembersTab();
         if (activeTab === 'alumni_coop') renderAlumniCoopAdminTab();
+        if (activeTab === 'inquiries') renderInquiriesTab();
         if (activeTab === 'questions') renderQuestionsTab();
         if (activeTab === 'news') renderNewsTab();
         if (activeTab === 'docs') renderDocsTab();
@@ -1668,6 +1676,154 @@
                 s.name, s.email, s.badge, formatThaiDateTime(c.created_at)
               ];
             })
+          );
+        });
+
+        bindMemberInspectButtons(body);
+      }
+
+      function renderInquiriesTab() {
+        const body = document.getElementById('admin-tab-body');
+        const unreadCnt = dbInquiries.filter((x) => x.status === 'unread').length;
+        const repliedCnt = dbInquiries.filter((x) => x.status === 'replied').length;
+
+        const filtered = dbInquiries.filter((x) => {
+          if (inquiryFilter === 'unread') return x.status === 'unread';
+          if (inquiryFilter === 'replied') return x.status === 'replied';
+          return true;
+        });
+
+        body.innerHTML = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+              <div>
+                <h3 style="margin:0 0 4px;">📩 กล่องข้อความติดต่อสอบถามจากหน้าเว็บไซต์ (${dbInquiries.length} ข้อความ)</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--ink-500);">ข้อความจากนักเรียน ผู้ปกครอง นักศึกษา และสถานประกอบการที่ส่งผ่านหน้า "ติดต่อเรา"</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="contact.html" target="_blank" class="btn btn-outline btn-sm">เปิดหน้าติดต่อเรา ↗</a>
+                <button type="button" class="btn btn-crimson btn-sm" id="btn-export-inq-csv">📥 ส่งออก Excel (.CSV)</button>
+              </div>
+            </div>
+
+            <div class="filter-tabs" style="margin-bottom:18px;">
+              <button type="button" class="filter-btn ${inquiryFilter === 'all' ? 'active' : ''}" data-inqf="all">ทั้งหมด (${dbInquiries.length})</button>
+              <button type="button" class="filter-btn ${inquiryFilter === 'unread' ? 'active' : ''}" data-inqf="unread">🔴 ข้อความใหม่ยังไม่อ่าน (${unreadCnt})</button>
+              <button type="button" class="filter-btn ${inquiryFilter === 'replied' ? 'active' : ''}" data-inqf="replied">✓ ติดต่อกลับแล้ว (${repliedCnt})</button>
+            </div>
+
+            ${filtered.length === 0 ? `
+              <div style="padding:36px;text-align:center;background:var(--bg-canvas);border-radius:14px;color:var(--ink-500);">
+                ยังไม่มีข้อความในหมวดนี้ครับ (เมื่อมีผู้ส่งข้อความจากหน้าติดต่อเรา ข้อความจะปรากฏที่นี่ทันที)
+              </div>
+            ` : `
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                ${filtered.map((item) => {
+                  const isUnread = item.status === 'unread';
+                  const handlerInfo = item.handled_by ? getSubmitterSummary(item.handled_by, 'admin') : null;
+                  return `
+                    <div style="padding:18px 20px;border-radius:14px;border:1.5px solid ${isUnread ? 'rgba(143,24,44,0.34)' : 'var(--border-light)'};background:${isUnread ? '#fffaf9' : 'var(--bg-canvas)'};">
+                      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                          ${isUnread
+                            ? `<span class="tag" style="background:#dc2626;color:#fff;">🔴 ข้อความใหม่</span>`
+                            : `<span class="tag tag-emerald">✓ ติดต่อกลับแล้ว</span>`}
+                          <span class="tag tag-gold">${esc(item.topic)}</span>
+                          <span style="font-size:0.8rem;color:var(--ink-500);">🕒 ${esc(formatThaiDateTime(item.created_at))}</span>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                          ${isUnread
+                            ? `<button type="button" class="btn btn-crimson btn-sm" data-inq-status="${item.id}" data-st="replied">✓ บันทึกว่าติดต่อกลับแล้ว</button>`
+                            : `<button type="button" class="btn btn-outline btn-sm" data-inq-status="${item.id}" data-st="unread">ย้ายเป็นยังไม่อ่าน</button>`}
+                          <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;" data-del-inq="${item.id}">ลบ</button>
+                        </div>
+                      </div>
+
+                      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:0.93rem;">
+                        <strong style="font-size:1.02rem;color:var(--ink-950);">👤 ${esc(item.sender_name)}</strong>
+                        <a href="tel:${esc(item.sender_phone)}" style="color:var(--crimson-700);font-weight:700;">📞 ${esc(item.sender_phone)}</a>
+                        ${item.sender_email ? `<a href="mailto:${esc(item.sender_email)}?subject=${encodeURIComponent('ตอบกลับจากสาขาวิชาวิศวกรรมอุตสาหการ ม.กาฬสินธุ์: ' + item.topic)}" style="color:var(--ink-700);text-decoration:underline;">✉️ ${esc(item.sender_email)}</a>` : ''}
+                        ${item.user_id ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 9px;font-size:0.74rem;" data-inspect-uid="${esc(item.user_id)}">🔍 ดูโปรไฟล์สมาชิก</button>` : `<span style="font-size:0.78rem;color:var(--ink-400);">(บุคคลภายนอก)</span>`}
+                      </div>
+
+                      <div style="padding:13px 16px;background:#fff;border-radius:10px;border:1px solid var(--border-light);font-size:0.93rem;line-height:1.68;color:var(--ink-800);white-space:pre-line;margin-bottom:10px;">${esc(item.message)}</div>
+
+                      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <input type="text" id="inq-note-${item.id}" class="search-input" style="flex:1;min-width:220px;padding:7px 12px;font-size:0.84rem;background:#fff;"
+                               value="${esc(item.admin_note || '')}" placeholder="บันทึกผลการติดต่อกลับ (เช่น โทรแจ้งรายละเอียดเทียบโอนแล้ว)..." />
+                        <button type="button" class="btn btn-outline btn-sm" style="padding:7px 12px;font-size:0.8rem;" data-save-inq-note="${item.id}">บันทึกหมายเหตุ</button>
+                        ${handlerInfo && handlerInfo.found ? `<span style="font-size:0.77rem;color:var(--emerald-700);">ผู้ดำเนินการ: ${esc(handlerInfo.name)}</span>` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        const sb = window.IE_AUTH.getClient();
+        const u = window.IE_AUTH.getUser();
+
+        body.querySelectorAll('[data-inqf]').forEach((b) => {
+          b.addEventListener('click', () => {
+            inquiryFilter = b.getAttribute('data-inqf');
+            renderInquiriesTab();
+          });
+        });
+
+        body.querySelectorAll('[data-inq-status]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const id = Number(b.getAttribute('data-inq-status'));
+            const st = b.getAttribute('data-st');
+            const noteInp = document.getElementById('inq-note-' + id);
+            await sb.from('contact_inquiries').update({
+              status: st,
+              admin_note: noteInp ? (noteInp.value.trim() || null) : null,
+              handled_by: u ? u.id : null
+            }).eq('id', id);
+            await fetchAllAdminData();
+            renderDashboard();
+          });
+        });
+
+        body.querySelectorAll('[data-save-inq-note]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const id = Number(b.getAttribute('data-save-inq-note'));
+            const noteInp = document.getElementById('inq-note-' + id);
+            await sb.from('contact_inquiries').update({
+              admin_note: noteInp ? (noteInp.value.trim() || null) : null,
+              handled_by: u ? u.id : null
+            }).eq('id', id);
+            await fetchAllAdminData();
+            renderDashboard();
+          });
+        });
+
+        body.querySelectorAll('[data-del-inq]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            if (!confirm('ยืนยันการลบข้อความติดต่อรายการนี้หรือไม่?')) return;
+            const id = Number(b.getAttribute('data-del-inq'));
+            await sb.from('contact_inquiries').delete().eq('id', id);
+            await fetchAllAdminData();
+            renderDashboard();
+          });
+        });
+
+        document.getElementById('btn-export-inq-csv').addEventListener('click', () => {
+          downloadCsvBlob(
+            `IE-KSU-Contact-Inquiries-${new Date().toISOString().slice(0, 10)}.csv`,
+            ['วัน-เวลา', 'สถานะ', 'หัวข้อติดต่อ', 'ชื่อผู้ติดต่อ', 'เบอร์โทรศัพท์', 'อีเมล', 'ข้อความสอบถาม', 'หมายเหตุการติดต่อกลับ'],
+            dbInquiries.map((x) => [
+              formatThaiDateTime(x.created_at),
+              x.status === 'replied' ? 'ติดต่อกลับแล้ว' : 'ข้อความใหม่',
+              x.topic,
+              x.sender_name,
+              x.sender_phone,
+              x.sender_email || '',
+              x.message,
+              x.admin_note || ''
+            ])
           );
         });
 
