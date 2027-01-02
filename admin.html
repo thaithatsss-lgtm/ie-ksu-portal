@@ -39,10 +39,10 @@
   </main>
 
   <div id="site-footer-mount"></div>
-  <script src="assets/js/site-data.js?v=11"></script>
-  <script src="assets/js/coe-questions.js?v=11"></script>
-  <script src="assets/js/supabase-client.js?v=11"></script>
-  <script src="assets/js/app.js?v=11"></script>
+  <script src="assets/js/site-data.js?v=12"></script>
+  <script src="assets/js/coe-questions.js?v=12"></script>
+  <script src="assets/js/supabase-client.js?v=12"></script>
+  <script src="assets/js/app.js?v=12"></script>
   <script>
     (function () {
       const SUBJECTS = window.IE_COE_SUBJECTS || [];
@@ -198,6 +198,8 @@
               <div style="background:var(--bg-canvas);border:1px solid var(--border-light);border-radius:14px;padding:16px 18px;font-size:0.9rem;margin-bottom:18px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
                 <div><strong>อีเมลบัญชี:</strong> ${esc(m.email)}</div>
                 <div><strong>เบอร์โทรศัพท์:</strong> ${esc(m.phone || 'ไม่ได้ระบุ')}</div>
+                <div><strong>สถานะบัญชีปัจจุบัน:</strong> ${m.account_status === 'suspended' ? '<span class="tag" style="background:#fef2f2;color:#dc2626;">⏸️ ถูกระงับชั่วคราว</span>' : '<span class="tag tag-emerald">✓ ปกติ (Active)</span>'}</div>
+                ${m.suspended_reason ? `<div><strong>เหตุผลที่ระงับ:</strong> ${esc(m.suspended_reason)}</div>` : ''}
                 ${m.student_id ? `<div><strong>รหัสนักศึกษา:</strong> ${esc(m.student_id)}</div>` : ''}
                 ${m.year_level ? `<div><strong>ชั้นปี / หลักสูตร:</strong> ${esc(m.year_level)} (${esc(m.program_track || '-')})</div>` : ''}
                 ${m.grad_cohort ? `<div><strong>รุ่น/ปีที่จบ:</strong> ${esc(m.grad_cohort)}</div>` : ''}
@@ -206,6 +208,28 @@
                 ${m.province ? `<div><strong>จังหวัด:</strong> ${esc(m.province)}</div>` : ''}
                 <div style="grid-column:1 / -1;font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-400);">User UUID: ${esc(m.id)}</div>
               </div>
+
+              ${!adm ? `
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 16px;border-radius:12px;background:#fff8f8;border:1px solid #fecaca;margin-bottom:18px;">
+                  <div style="font-size:0.85rem;color:var(--ink-800);">
+                    <strong>การจัดการสิทธิ์สมาชิก:</strong> สามารถระงับสิทธิ์ชั่วคราว หรือยกเลิกการเป็นสมาชิกถาวรได้ทันที
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    ${m.account_status === 'suspended' ? `
+                      <button type="button" class="btn btn-primary btn-sm" data-suspend-uid="${esc(m.id)}" data-suspend-cur="suspended">
+                        ▶️ ปลดระงับ (คืนสิทธิ์)
+                      </button>
+                    ` : `
+                      <button type="button" class="btn btn-outline btn-sm" style="color:#b45309;border-color:#f59e0b;" data-suspend-uid="${esc(m.id)}" data-suspend-cur="active">
+                        ⏸️ ระงับสมาชิกชั่วคราว
+                      </button>
+                    `}
+                    <button type="button" class="btn btn-outline btn-sm" style="color:#dc2626;border-color:#fca5a5;" data-cancel-uid="${esc(m.id)}">
+                      🗑️ ยกเลิกการเป็นสมาชิก
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
 
               <h4 style="font-size:0.98rem;margin:0 0 10px;">📋 ประวัติการป้อนข้อมูลและทำกิจกรรมทั้งหมดของสมาชิกคนนี้</h4>
               <div style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;">
@@ -235,6 +259,83 @@
           </div>
         `;
         modal.classList.add('open');
+        bindMemberInspectButtons(modal);
+      };
+
+      window.toggleSuspendMember = async function (userId, currentStatus, memberName) {
+        const sb = window.IE_AUTH.getClient();
+        if (!sb) return;
+
+        if (currentStatus === 'suspended') {
+          if (!confirm(`ยืนยันการปลดระงับและคืนสิทธิ์การใช้งานให้ "${memberName}" หรือไม่?`)) return;
+          const { error } = await sb.from('member_profiles').update({
+            account_status: 'active',
+            suspended_reason: null,
+            suspended_at: null
+          }).eq('id', userId);
+          if (error) {
+            alert('ไม่สามารถปลดระงับได้: ' + error.message);
+            return;
+          }
+        } else {
+          const reason = prompt(
+            `ระบุเหตุผลการระงับสิทธิ์ของ "${memberName}" ชั่วคราว\n(สมาชิกจะไม่สามารถล็อกอินหรือส่งข้อมูลได้จนกว่าจะปลดระงับ):`,
+            'ระงับการใช้งานชั่วคราวโดยผู้ดูแลระบบ'
+          );
+          if (reason === null) return;
+          const { error } = await sb.from('member_profiles').update({
+            account_status: 'suspended',
+            suspended_reason: reason.trim() || 'ระงับการใช้งานชั่วคราวโดยผู้ดูแลระบบ',
+            suspended_at: new Date().toISOString()
+          }).eq('id', userId);
+          if (error) {
+            alert('ไม่สามารถระงับสมาชิกได้: ' + error.message);
+            return;
+          }
+        }
+
+        const mod = document.getElementById('adm-member-audit-modal');
+        if (mod) mod.classList.remove('open');
+        await fetchAllAdminData();
+        renderDashboard();
+      };
+
+      window.cancelMembershipPermanently = async function (userId, memberName) {
+        const sb = window.IE_AUTH.getClient();
+        if (!sb) return;
+        const ok = confirm(
+          `ยืนยันการ "ยกเลิกการเป็นสมาชิก" ของ "${memberName}" ถาวรหรือไม่?\n\n` +
+          `• เพิกถอนสิทธิ์การเข้าสู่ระบบของบัญชีนี้ถาวร\n` +
+          `• ลบโปรไฟล์สมาชิก ประวัติการสอบ กว. และรายการที่ยังไม่ผ่านการอนุมัติออกจากฐานข้อมูล`
+        );
+        if (!ok) return;
+
+        const banRes = await sb.from('member_profiles').update({
+          account_status: 'cancelled',
+          suspended_reason: 'ยกเลิกการเป็นสมาชิกถาวรโดยผู้ดูแลระบบ',
+          suspended_at: new Date().toISOString()
+        }).eq('id', userId);
+
+        if (banRes && banRes.error) {
+          alert('ไม่สามารถยกเลิกสมาชิกได้: ' + banRes.error.message);
+          return;
+        }
+
+        await Promise.all([
+          sb.from('coe_exam_attempts').delete().eq('user_id', userId),
+          sb.from('alumni_entries').delete().eq('user_id', userId).neq('approval_status', 'approved'),
+          sb.from('coop_projects').delete().eq('user_id', userId).neq('approval_status', 'approved')
+        ]);
+
+        const delRes = await sb.from('member_profiles').delete().eq('id', userId);
+        if (delRes && delRes.error) {
+          alert('เพิกถอนสิทธิ์แล้ว แต่ลบแถวโปรไฟล์ไม่สำเร็จ: ' + delRes.error.message);
+        }
+
+        const mod = document.getElementById('adm-member-audit-modal');
+        if (mod) mod.classList.remove('open');
+        await fetchAllAdminData();
+        renderDashboard();
       };
 
       function bindMemberInspectButtons(container) {
@@ -243,6 +344,23 @@
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             window.openMemberAuditModal(btn.getAttribute('data-inspect-uid'));
+          });
+        });
+        container.querySelectorAll('[data-suspend-uid]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const uid = btn.getAttribute('data-suspend-uid');
+            const cur = btn.getAttribute('data-suspend-cur');
+            const rec = getMemberRecord(uid);
+            window.toggleSuspendMember(uid, cur, (rec && rec.full_name) || uid);
+          });
+        });
+        container.querySelectorAll('[data-cancel-uid]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const uid = btn.getAttribute('data-cancel-uid');
+            const rec = getMemberRecord(uid);
+            window.cancelMembershipPermanently(uid, (rec && rec.full_name) || uid);
           });
         });
       }
@@ -400,23 +518,24 @@
         });
 
         const headers = [
-          'วันที่สมัคร', 'ชื่อ-นามสกุล', 'อีเมล', 'เบอร์โทร', 'ประเภทสมาชิก',
+          'วันที่สมัคร', 'สถานะบัญชี', 'ชื่อ-นามสกุล', 'อีเมล', 'เบอร์โทร', 'ประเภทสมาชิก',
           'รหัสนักศึกษา', 'ชั้นปี', 'หลักสูตร',
           'รุ่นที่จบ', 'บริษัทปัจจุบัน', 'ตำแหน่งงาน', 'สถานะใบ กว.',
           'โรงเรียน/หน่วยงาน', 'จังหวัด',
-          'จำนวนครั้งสอบ กว.', 'คะแนนสูงสุด (%)'
+          'จำนวนครั้งสอบ กว.', 'คะแนนสูงสุด (%)', 'หมายเหตุการระงับ'
         ];
 
         const rows = dbMembers.map((m) => {
           const st = attemptMap[m.id] || { count: 0, best: 0 };
           const cols = [
             new Date(m.created_at).toLocaleDateString('th-TH'),
+            m.account_status === 'suspended' ? 'ระงับชั่วคราว' : 'ปกติ',
             m.full_name, m.email, m.phone || '',
             window.IE_AUTH.memberTypeLabel(m.member_type),
             m.student_id || '', m.year_level || '', m.program_track || '',
             m.grad_cohort || '', m.company || '', m.job_title || '', m.coe_license_status || '',
             m.school_or_org || '', m.province || '',
-            st.count, st.best
+            st.count, st.best, m.suspended_reason || ''
           ];
           return cols.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',');
         });
@@ -543,7 +662,9 @@
         });
 
         const filtered = dbMembers.filter((m) => {
-          const okType = memberFilter === 'all' || m.member_type === memberFilter;
+          const okType =
+            memberFilter === 'all' ||
+            (memberFilter === 'suspended' ? m.account_status === 'suspended' : m.member_type === memberFilter);
           const hay = [m.full_name, m.email, m.student_id, m.company, m.school_or_org, m.grad_cohort, m.province].join(' ').toLowerCase();
           const okSearch = !memberSearch || hay.includes(memberSearch.toLowerCase());
           return okType && okSearch;
@@ -580,6 +701,7 @@
                 <button type="button" class="filter-btn ${memberFilter === 'student' ? 'active' : ''}" data-mf="student">🎓 นักศึกษา (${dbMembers.filter(m => m.member_type === 'student').length})</button>
                 <button type="button" class="filter-btn ${memberFilter === 'alumni' ? 'active' : ''}" data-mf="alumni">🏆 ศิษย์เก่า (${dbMembers.filter(m => m.member_type === 'alumni').length})</button>
                 <button type="button" class="filter-btn ${memberFilter === 'general' ? 'active' : ''}" data-mf="general">🏫 นักเรียน/ทั่วไป (${dbMembers.filter(m => m.member_type === 'general').length})</button>
+                <button type="button" class="filter-btn ${memberFilter === 'suspended' ? 'active' : ''}" data-mf="suspended">⏸️ ถูกระงับ (${dbMembers.filter(m => m.account_status === 'suspended').length})</button>
               </div>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
                 <input type="search" id="adm-mem-search" class="search-input" value="${esc(memberSearch)}" placeholder="ค้นหาชื่อ รหัส บริษัท โรงเรียน..." />
@@ -592,17 +714,20 @@
                 <thead>
                   <tr>
                     <th>ชื่อ - นามสกุล / ติดต่อ</th>
-                    <th>สถานะ</th>
+                    <th>ประเภท</th>
                     <th>รายละเอียด (รหัสนักศึกษา / ที่ทำงาน / สถาบัน)</th>
                     <th>ผลฝึกสอบ กว.</th>
-                    <th>วันที่สมัคร</th>
+                    <th>สถานะบัญชี</th>
+                    <th>จัดการสิทธิ์สมาชิก</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${filtered.length === 0 ? `
-                    <tr><td colspan="5" style="text-align:center;padding:32px;color:var(--ink-500);">ยังไม่มีรายชื่อสมาชิกในหมวดนี้</td></tr>
+                    <tr><td colspan="6" style="text-align:center;padding:32px;color:var(--ink-500);">ยังไม่มีรายชื่อสมาชิกในหมวดนี้</td></tr>
                   ` : filtered.map((m) => {
                     const st = attemptByUser[m.id] || { count: 0, best: 0 };
+                    const isMemberAdm = isEmailInAdmins(m.email);
+                    const isSusp = m.account_status === 'suspended';
                     let detail = '-';
                     if (m.member_type === 'student') {
                       detail = `รหัส ${esc(m.student_id || '-')} • ${esc(m.year_level || '')} • ${esc(m.program_track || '')}`;
@@ -612,10 +737,11 @@
                       detail = `${esc(m.school_or_org || '-')} ${m.province ? `(จ.${esc(m.province)})` : ''}`;
                     }
                     return `
-                      <tr>
+                      <tr style="${isSusp ? 'background:#fff8f8;' : ''}">
                         <td>
                           <strong>${esc(m.full_name)}</strong><br/>
                           <span style="font-size:0.82rem;color:var(--ink-500);">${esc(m.email)} ${m.phone ? `• ${esc(m.phone)}` : ''}</span>
+                          <div style="font-size:0.75rem;color:var(--ink-400);">สมัครเมื่อ ${new Date(m.created_at).toLocaleDateString('th-TH')}</div>
                         </td>
                         <td><span class="tag">${window.IE_AUTH.memberTypeLabel(m.member_type)}</span></td>
                         <td style="font-size:0.88rem;">${detail}</td>
@@ -624,7 +750,22 @@
                             ? `<strong style="color:${st.best >= 60 ? 'var(--emerald-700)' : 'var(--crimson-700)'};">สูงสุด ${st.best}%</strong> <span style="font-size:0.82rem;color:var(--ink-500);">(${st.count} รอบ)</span>`
                             : `<span style="color:var(--ink-400);font-size:0.84rem;">ยังไม่เริ่มสอบ</span>`}
                         </td>
-                        <td style="font-size:0.84rem;white-space:nowrap;">${new Date(m.created_at).toLocaleDateString('th-TH')}</td>
+                        <td>
+                          ${isMemberAdm
+                            ? `<span class="tag tag-emerald">🛡️ Admin</span>`
+                            : (isSusp
+                              ? `<span class="tag" style="background:#fef2f2;color:#dc2626;">⏸️ ระงับชั่วคราว</span>${m.suspended_reason ? `<div style="font-size:0.74rem;color:#b91c1c;margin-top:3px;max-width:170px;">${esc(m.suspended_reason)}</div>` : ''}`
+                              : `<span class="tag tag-emerald">✓ ปกติ</span>`)}
+                        </td>
+                        <td style="white-space:nowrap;">
+                          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px;font-size:0.75rem;" data-inspect-uid="${esc(m.id)}">🔍 ดูประวัติ</button>
+                          ${!isMemberAdm ? `
+                            ${isSusp
+                              ? `<button type="button" class="btn btn-primary btn-sm" style="padding:4px 9px;font-size:0.75rem;" data-suspend-uid="${esc(m.id)}" data-suspend-cur="suspended">▶️ ปลดระงับ</button>`
+                              : `<button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px;font-size:0.75rem;color:#b45309;" data-suspend-uid="${esc(m.id)}" data-suspend-cur="active">⏸️ ระงับ</button>`}
+                            <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px;font-size:0.75rem;color:#dc2626;" data-cancel-uid="${esc(m.id)}">🗑️ ยกเลิกสมาชิก</button>
+                          ` : ''}
+                        </td>
                       </tr>
                     `;
                   }).join('')}
@@ -647,6 +788,7 @@
         });
 
         document.getElementById('adm-export-csv').addEventListener('click', exportMembersCsv);
+        bindMemberInspectButtons(body);
       }
 
       function renderQuestionsTab() {
