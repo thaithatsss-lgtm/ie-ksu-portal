@@ -403,7 +403,7 @@
             <p style="font-size:0.9rem;color:var(--ink-600);margin-bottom:18px;">
               ${mode === 'login'
                 ? 'กรอกอีเมลและรหัสผ่านของผู้ดูแลระบบ (หากเข้าใช้งานครั้งแรก ให้กดแท็บ "ตั้งรหัสผ่านครั้งแรก")'
-                : 'สำหรับอีเมลอาจารย์ที่ได้รับสิทธิ์ Admin แล้ว (เช่น thaithatsss@gmail.com) ใช้ตั้งรหัสผ่านเข้าหลังบ้านครั้งแรก'}
+                : 'สำหรับบัญชีผู้ดูแลระบบที่ได้รับอนุมัติสิทธิ์ไว้แล้ว ใช้ตั้งรหัสผ่านเข้าหลังบ้านครั้งแรก'}
             </p>
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg-subtle);padding:5px;border-radius:12px;margin-bottom:18px;">
@@ -417,16 +417,16 @@
               ${mode === 'setup' ? `
                 <div>
                   <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:4px;">ชื่อ - นามสกุลผู้ดูแลระบบ *</label>
-                  <input type="text" id="adm-fullname" required class="search-input" style="width:100%;min-width:0;" placeholder="เช่น ผศ.ดร.ไทยทัศน์ สุดสวนสี" />
+                  <input type="text" id="adm-fullname" required class="search-input" style="width:100%;min-width:0;" placeholder="ระบุชื่อ - นามสกุล" />
                 </div>
               ` : ''}
               <div>
                 <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:4px;">อีเมลผู้ดูแลระบบ *</label>
-                <input type="email" id="adm-email" required class="search-input" style="width:100%;min-width:0;" placeholder="thaithatsss@gmail.com" />
+                <input type="email" id="adm-email" required class="search-input" style="width:100%;min-width:0;" placeholder="ระบุอีเมลผู้ดูแลระบบ" />
               </div>
               <div>
                 <label style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:4px;">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร) *</label>
-                <input type="password" id="adm-pass" required minlength="6" class="search-input" style="width:100%;min-width:0;" placeholder="••••••••" />
+                <input type="password" id="adm-pass" required minlength="6" class="search-input" style="width:100%;min-width:0;" placeholder="ระบุรหัสผ่าน" />
               </div>
               <button type="submit" id="adm-submit" class="btn btn-crimson btn-lg" style="width:100%;">
                 ${mode === 'login' ? 'เข้าสู่หน้าจัดการหลังบ้าน →' : 'ยืนยันตั้งรหัสผ่าน Admin →'}
@@ -1687,11 +1687,11 @@
               <form id="add-admin-form" style="display:flex;flex-direction:column;gap:12px;">
                 <div>
                   <label style="display:block;font-weight:600;font-size:0.86rem;margin-bottom:4px;">อีเมลผู้ดูแลระบบใหม่ *</label>
-                  <input type="email" id="na-email" required class="search-input" style="width:100%;min-width:0;" placeholder="เช่น amin.la@ksu.ac.th" />
+                  <input type="email" id="na-email" required class="search-input" style="width:100%;min-width:0;" placeholder="ระบุอีเมลผู้ดูแลระบบใหม่" />
                 </div>
                 <div>
-                  <label style="display:block;font-weight:600;font-size:0.86rem;margin-bottom:4px;">หมายเหตุ / ชื่ออาจารย์</label>
-                  <input type="text" id="na-note" class="search-input" style="width:100%;min-width:0;" placeholder="เช่น ประธานหลักสูตร IE" />
+                  <label style="display:block;font-weight:600;font-size:0.86rem;margin-bottom:4px;">หมายเหตุ / ตำแหน่ง</label>
+                  <input type="text" id="na-note" class="search-input" style="width:100%;min-width:0;" placeholder="ระบุตำแหน่งหรือหมายเหตุ" />
                 </div>
                 <button type="submit" class="btn btn-crimson">เพิ่มสิทธิ์ Admin →</button>
               </form>
